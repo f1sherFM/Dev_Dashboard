@@ -3,12 +3,13 @@ from datetime import datetime
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
-from .selectors import get_dashboard_context, get_weekly_summary
+from .selectors import get_dashboard_context, get_ecosystem_service_panel, get_weekly_summary
 
 def home(request):
-    context = {}
     if request.user.is_authenticated:
         context = get_dashboard_context()
+    else:
+        context = {"ecosystem_service_panel": get_ecosystem_service_panel()}
     return render(request, "dashboard/home.html", context)
 
 

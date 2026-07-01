@@ -20,6 +20,10 @@
         {% endfor %}
     </ul>
     {% else %}
-    <p>No active goals yet.</p>
+    <div class="empty-state empty-state--compact">
+        <strong>No active goals yet.</strong>
+        <p>Add one meaningful goal so Home can keep it visible.</p>
+        <a class="button button--small" href="{% url 'goals:create' %}">Create goal</a>
+    </div>
     {% endif %}
 </section>

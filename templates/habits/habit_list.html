@@ -4,20 +4,25 @@
 
 {% block content %}
 <section class="stack">
-    <div class="actions">
-        <h1>Habits</h1>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Daily loop</p>
+            <h1>Habits</h1>
+            <p class="lead">Small repeatable actions that make the dashboard useful every day.</p>
+        </div>
         <a class="button" href="{% url 'habits:create' %}">Create habit</a>
     </div>
 
     {% if habits %}
-    <ul class="goal-list">
+    <ul class="item-grid">
         {% for habit in habits %}
-        <li class="card">
+        <li class="card item-card">
             <h2><a href="{% url 'habits:detail' habit.slug %}">{{ habit.name }}</a></h2>
-            <p class="goal-meta">
-                {{ habit.get_frequency_display }} | Target: {{ habit.target_count }} {{ habit.unit }}
-                {% if not habit.is_active %}| Inactive{% endif %}
-            </p>
+            <div class="chip-row">
+                <span class="status-chip">{{ habit.get_frequency_display }}</span>
+                <span class="status-chip">Target {{ habit.target_count }} {{ habit.unit }}</span>
+                <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:"Active,Inactive" }}</span>
+            </div>
             {% if habit.description %}
             <p>{{ habit.description|truncatechars:180 }}</p>
             {% endif %}
@@ -26,12 +31,17 @@
                 <p><strong>Latest:</strong> {{ latest_entry.date }} -> {{ latest_entry.value }}</p>
                 {% endif %}
             {% endwith %}
+            <div class="actions">
+                <a class="button button--small button--secondary" href="{% url 'habits:detail' habit.slug %}">Open</a>
+            </div>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <div class="card">
-        <p>No habits yet.</p>
+    <div class="card empty-state">
+        <strong>No habits yet.</strong>
+        <p>Create one lightweight habit and start logging from Home.</p>
+        <a class="button" href="{% url 'habits:create' %}">Create first habit</a>
     </div>
     {% endif %}
 </section>

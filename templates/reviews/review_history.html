@@ -4,31 +4,40 @@
 
 {% block content %}
 <section class="stack">
-    <div class="actions">
-        <h1>Review history</h1>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Reflection</p>
+            <h1>Review history</h1>
+            <p class="lead">A chronological record of daily energy, focus, wins, lessons, and plans.</p>
+        </div>
         <a class="button" href="{% url 'reviews:today' %}">Open today's review</a>
     </div>
 
     {% if reviews %}
-    <ul class="goal-list">
+    <ul class="item-grid">
         {% for review in reviews %}
-        <li class="card">
+        <li class="card item-card">
             <h2><a href="{% url 'reviews:detail' review.date|date:'Y-m-d' %}">{{ review.date }}</a></h2>
-            <p class="goal-meta">
-                Mood: {{ review.get_mood_display }} |
-                Energy: {{ review.energy_level }}/10 |
-                Focus: {{ review.focus_score }}/10 |
-                Overall: {{ review.overall_score }}/10
-            </p>
+            <div class="chip-row">
+                <span class="status-chip">{{ review.get_mood_display }}</span>
+                <span class="status-chip">Energy {{ review.energy_level }}/10</span>
+                <span class="status-chip">Focus {{ review.focus_score }}/10</span>
+                <span class="status-chip status-chip--success">Overall {{ review.overall_score }}/10</span>
+            </div>
             {% if review.wins %}
             <p>{{ review.wins|truncatechars:180 }}</p>
             {% endif %}
+            <div class="actions">
+                <a class="button button--small button--secondary" href="{% url 'reviews:detail' review.date|date:'Y-m-d' %}">Open</a>
+            </div>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <div class="card">
-        <p>No reviews yet.</p>
+    <div class="card empty-state">
+        <strong>No reviews yet.</strong>
+        <p>Write today's review to start building a useful reflection history.</p>
+        <a class="button" href="{% url 'reviews:today' %}">Write first review</a>
     </div>
     {% endif %}
 </section>

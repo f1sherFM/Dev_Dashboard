@@ -24,7 +24,7 @@
             <div class="dashboard-state">
                 {% if habit.today_entries %}
                 <span>{{ habit.today_entries.0.value }}</span>
-                <div class="goal-meta">logged</div>
+                <div class="status-chip status-chip--success">logged</div>
                 {% else %}
                 <form
                     method="post"
@@ -38,7 +38,7 @@
                     <input type="hidden" name="value" value="{{ habit.target_count }}">
                     <input type="hidden" name="note" value="">
                     <input type="hidden" name="source" value="dashboard">
-                    <button type="submit" class="button button--small">Log now</button>
+                    <button type="submit" class="button button--small">Log</button>
                 </form>
                 {% endif %}
             </div>
@@ -46,6 +46,10 @@
         {% endfor %}
     </ul>
     {% else %}
-    <p>No active habits yet.</p>
+    <div class="empty-state empty-state--compact">
+        <strong>No active habits yet.</strong>
+        <p>Create a small daily habit to make the dashboard useful.</p>
+        <a class="button button--small" href="{% url 'habits:create' %}">Create habit</a>
+    </div>
     {% endif %}
 </section>

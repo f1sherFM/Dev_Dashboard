@@ -20,6 +20,10 @@
         {% endfor %}
     </ul>
     {% else %}
-    <p>No active projects yet.</p>
+    <div class="empty-state empty-state--compact">
+        <strong>No active projects yet.</strong>
+        <p>Track a project snapshot to keep focus and next steps visible.</p>
+        <a class="button button--small" href="{% url 'projects_overview:create' %}">Create project</a>
+    </div>
     {% endif %}
 </section>

@@ -1,6 +1,12 @@
+import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from datetime import timedelta
+from urllib.parse import urljoin
+from urllib.error import HTTPError, URLError
+from urllib.request import urlopen
 
+from django.conf import settings
 from django.db.models import Avg
 from django.db.models import Prefetch
 from django.urls import reverse
@@ -14,6 +20,26 @@ from reviews.models import DailyReview
 from reviews.selectors import get_weekly_reflection
 
 
+ECOSYSTEM_SERVICE_META = {
+    "dev_dashboard": {
+        "role": "Command center",
+        "description": "Daily execution, goals, habits, reviews, and project direction.",
+    },
+    "knowledge_system": {
+        "role": "Thinking workspace",
+        "description": "Structured notes, search, and knowledge workflows.",
+    },
+    "knowledge_base": {
+        "role": "Personal library",
+        "description": "Long-lived reference materials, notes, favorites, and profiles.",
+    },
+    "team_task_manager": {
+        "role": "Execution layer",
+        "description": "Workspaces, projects, tasks, collaboration, and API surface.",
+    },
+}
+
+
 def get_week_range(reference_date=None):
     reference_date = reference_date or timezone.localdate()
     week_start = reference_date - timedelta(days=reference_date.weekday())
@@ -23,6 +49,217 @@ def get_week_range(reference_date=None):
 
 def _build_week_link(target_date):
     return f"{reverse('dashboard:weekly')}?date={target_date.isoformat()}"
+
+
+def _probe_endpoint(url, *, timeout):
+    if not url:
+        return {
+            "configured": False,
+            "ok": None,
+            "label": "Not configured",
+            "status_code": None,
+            "detail": "",
+        }
+
+    try:
+        with urlopen(url, timeout=timeout) as response:
+            status_code = getattr(response, "status", response.getcode())
+            raw_body = response.read(512).decode("utf-8", errors="replace")
+    except HTTPError as exc:
+        return {
+            "configured": True,
+            "ok": False,
+            "label": "HTTP error",
+            "status_code": exc.code,
+            "detail": f"HTTP {exc.code}",
+        }
+    except (TimeoutError, URLError, OSError) as exc:
+        return {
+            "configured": True,
+            "ok": False,
+            "label": "Offline",
+            "status_code": None,
+            "detail": exc.__class__.__name__,
+        }
+
+    payload = {}
+    if raw_body:
+        try:
+            payload = json.loads(raw_body)
+        except json.JSONDecodeError:
+            payload = {}
+
+    payload_status = str(payload.get("status", "")).lower()
+    ok = 200 <= status_code < 300 and payload_status not in {"error", "fail", "failed", "down"}
+
+    return {
+        "configured": True,
+        "ok": ok,
+        "label": "Online" if ok else "Degraded",
+        "status_code": status_code,
+        "detail": payload_status or f"HTTP {status_code}",
+    }
+
+
+def _fetch_summary(url, *, timeout):
+    if not url:
+        return {
+            "ok": None,
+            "label": "Not configured",
+            "metrics": [],
+            "recent_items": [],
+            "links": [],
+            "detail": "",
+        }
+
+    try:
+        with urlopen(url, timeout=timeout) as response:
+            status_code = getattr(response, "status", response.getcode())
+            raw_body = response.read(4096).decode("utf-8", errors="replace")
+    except HTTPError as exc:
+        return {
+            "ok": False,
+            "label": "Unavailable",
+            "metrics": [],
+            "recent_items": [],
+            "links": [],
+            "detail": f"HTTP {exc.code}",
+        }
+    except (TimeoutError, URLError, OSError) as exc:
+        return {
+            "ok": False,
+            "label": "Unavailable",
+            "metrics": [],
+            "recent_items": [],
+            "links": [],
+            "detail": exc.__class__.__name__,
+        }
+
+    try:
+        payload = json.loads(raw_body)
+    except json.JSONDecodeError:
+        payload = {}
+
+    status = str(payload.get("status", "")).lower()
+    ok = 200 <= status_code < 300 and status not in {"error", "fail", "failed", "down"}
+
+    return {
+        "ok": ok,
+        "label": "Loaded" if ok else "Unavailable",
+        "metrics": payload.get("metrics", [])[:6],
+        "recent_items": payload.get("recent_items", [])[:3],
+        "links": payload.get("links", [])[:3],
+        "detail": status or f"HTTP {status_code}",
+        "generated_at": payload.get("generated_at"),
+    }
+
+
+def _with_public_urls(summary, *, public_base_url):
+    def normalize_link(item):
+        url = item.get("url", "")
+        if url:
+            item = {**item, "url": urljoin(f"{public_base_url.rstrip('/')}/", url)}
+        return item
+
+    return {
+        **summary,
+        "recent_items": [normalize_link(item) for item in summary["recent_items"]],
+        "links": [normalize_link(item) for item in summary["links"]],
+    }
+
+
+def _status_class(check):
+    if check["ok"] is True:
+        return "success"
+    if check["ok"] is None:
+        return "neutral"
+    return "danger"
+
+
+def get_ecosystem_service_panel():
+    apps = list(settings.ECOSYSTEM_APPS)
+    timeout = settings.ECOSYSTEM_HEALTH_TIMEOUT
+    endpoint_specs = []
+    summary_specs = []
+
+    for app in apps:
+        service_id = app["id"]
+        endpoint_specs.append((service_id, "live", settings.ECOSYSTEM_HEALTH_URLS.get(service_id)))
+        readiness_url = settings.ECOSYSTEM_READINESS_URLS.get(service_id)
+        if readiness_url:
+            endpoint_specs.append((service_id, "ready", readiness_url))
+        summary_specs.append((service_id, settings.ECOSYSTEM_SUMMARY_URLS.get(service_id)))
+
+    endpoint_results = {}
+    summary_results = {}
+    max_workers = min(len(endpoint_specs) + len(summary_specs), 10) or 1
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_map = {
+            executor.submit(_probe_endpoint, url, timeout=timeout): (service_id, kind)
+            for service_id, kind, url in endpoint_specs
+        }
+        future_map.update(
+            {
+                executor.submit(_fetch_summary, url, timeout=timeout): (service_id, "summary")
+                for service_id, url in summary_specs
+            }
+        )
+        for future in as_completed(future_map):
+            service_id, kind = future_map[future]
+            if kind == "summary":
+                summary_results[service_id] = future.result()
+            else:
+                endpoint_results[(service_id, kind)] = future.result()
+
+    services = []
+    for app in apps:
+        service_id = app["id"]
+        meta = ECOSYSTEM_SERVICE_META.get(service_id, {})
+        live = endpoint_results.get(
+            (service_id, "live"),
+            {"configured": False, "ok": None, "label": "Not configured", "status_code": None, "detail": ""},
+        )
+        ready = endpoint_results.get((service_id, "ready"))
+        summary = _with_public_urls(
+            summary_results.get(
+                service_id,
+                {
+                    "ok": None,
+                    "label": "Not configured",
+                    "metrics": [],
+                    "recent_items": [],
+                    "links": [],
+                    "detail": "",
+                },
+            ),
+            public_base_url=app["url"],
+        )
+        is_current = service_id == settings.ECOSYSTEM_CURRENT_SERVICE
+        is_healthy = live["ok"] is True and (ready is None or ready["ok"] is True)
+
+        services.append(
+            {
+                "id": service_id,
+                "label": app["label"],
+                "url": app["url"],
+                "role": meta.get("role", app["label"]),
+                "description": meta.get("description", ""),
+                "is_current": is_current,
+                "is_healthy": is_healthy,
+                "live": {**live, "class": _status_class(live)},
+                "ready": {**ready, "class": _status_class(ready)} if ready else None,
+                "summary": {**summary, "class": _status_class(summary)},
+            }
+        )
+
+    healthy_count = sum(1 for service in services if service["is_healthy"])
+    return {
+        "services": services,
+        "healthy_count": healthy_count,
+        "total_count": len(services),
+        "all_healthy": healthy_count == len(services),
+        "checked_at": timezone.now(),
+    }
 
 
 def get_weekly_summary(reference_date=None):
@@ -92,7 +329,7 @@ def get_weekly_summary(reference_date=None):
     }
 
 
-def get_dashboard_context(*, today=None):
+def get_dashboard_context(*, today=None, include_ecosystem=True):
     today = today or timezone.localdate()
 
     today_habits = Habit.objects.filter(is_active=True).prefetch_related(
@@ -156,6 +393,7 @@ def get_dashboard_context(*, today=None):
         )
 
     return {
+        "ecosystem_service_panel": get_ecosystem_service_panel() if include_ecosystem else None,
         "today": today,
         "today_habits": today_habits,
         "habits_needing_log": habits_needing_log,
@@ -167,4 +405,19 @@ def get_dashboard_context(*, today=None):
         "top_active_goals": top_active_goals,
         "active_projects": active_projects,
         "attention_items": attention_items,
+        "daily_completion_percent": (
+            round(
+                (
+                    sum(
+                        1
+                        for habit in today_habits
+                        if habit.today_entries and habit.today_entries[0].value > 0
+                    )
+                    / len(today_habits)
+                )
+                * 100
+            )
+            if today_habits
+            else 0
+        ),
     }

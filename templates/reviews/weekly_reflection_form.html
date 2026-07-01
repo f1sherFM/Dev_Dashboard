@@ -3,7 +3,7 @@
 {% block title %}Weekly Reflection | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card form-card">
     <p class="eyebrow">Weekly Reflection</p>
     <h1>
         {% if reflection %}
@@ -39,7 +39,7 @@
         </div>
         <div class="actions">
             <button class="button" type="submit">Save weekly reflection</button>
-            <a href="{% url 'dashboard:weekly' %}?date={{ reference_date|date:'Y-m-d' }}">Back to weekly summary</a>
+            <a class="button button--ghost" href="{% url 'dashboard:weekly' %}?date={{ reference_date|date:'Y-m-d' }}">Back to weekly summary</a>
         </div>
     </form>
 </section>

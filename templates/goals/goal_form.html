@@ -3,8 +3,10 @@
 {% block title %}{{ page_title }} | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card form-card">
+    <p class="eyebrow">Goal</p>
     <h1>{{ page_title }}</h1>
+    <p class="goal-meta">Keep goals clear enough that the dashboard can tell you what matters next.</p>
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
@@ -16,7 +18,7 @@
         {% endfor %}
         <div class="actions">
             <button class="button" type="submit">Save goal</button>
-            <a href="{% url 'goals:list' %}">Cancel</a>
+            <a class="button button--ghost" href="{% url 'goals:list' %}">Cancel</a>
         </div>
     </form>
 </section>

@@ -1,4 +1,4 @@
-<section class="card">
+<section class="card form-card">
     <div class="actions dashboard-card__header">
         <h2>Log today</h2>
         <a href="{% url 'habits:log-entry' habit.slug %}">Open full form</a>
@@ -45,15 +45,21 @@
 <section class="card">
     <h2>Recent entries</h2>
     {% if recent_entries %}
-    <ul class="goal-list">
+    <ul class="compact-list">
         {% for entry in recent_entries %}
-        <li>
-            <strong>{{ entry.date }}</strong>: {{ entry.value }}
-            {% if entry.note %}<br>{{ entry.note }}{% endif %}
+        <li class="compact-list__item">
+            <div>
+                <strong>{{ entry.date }}</strong>
+                {% if entry.note %}<div class="goal-meta">{{ entry.note }}</div>{% endif %}
+            </div>
+            <div class="dashboard-state"><span>{{ entry.value }}</span></div>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <p>No entries yet.</p>
+    <div class="empty-state empty-state--compact">
+        <strong>No entries yet.</strong>
+        <p>Save the first entry to start tracking this habit.</p>
+    </div>
     {% endif %}
 </section>

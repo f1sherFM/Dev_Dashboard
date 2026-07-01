@@ -1,7 +1,10 @@
-<section class="card">
-    <div class="actions">
-        <h1>Review for {{ today }}</h1>
-        <a href="{% url 'reviews:history' %}">History</a>
+<section class="card form-card">
+    <div class="detail-header">
+        <div>
+            <p class="eyebrow">Daily review</p>
+            <h1>Review for {{ today }}</h1>
+        </div>
+        <a class="button button--ghost" href="{% url 'reviews:history' %}">History</a>
     </div>
 
     {% if review %}
@@ -30,6 +33,9 @@
             {{ field.errors }}
         </div>
         {% endfor %}
-        <button class="button" type="submit">Save review</button>
+        <div class="actions">
+            <button class="button" type="submit">Save review</button>
+            <a class="button button--ghost" href="{% url 'dashboard:home' %}">Back home</a>
+        </div>
     </form>
 </section>

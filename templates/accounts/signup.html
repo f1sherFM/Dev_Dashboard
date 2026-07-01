@@ -3,8 +3,10 @@
 {% block title %}Sign Up | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card form-card auth-card">
+    <p class="eyebrow">Start</p>
     <h1>Create account</h1>
+    <p class="goal-meta">Create your local NANDE Home account.</p>
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
@@ -14,7 +16,10 @@
             {{ field.errors }}
         </div>
         {% endfor %}
-        <button class="button" type="submit">Create account</button>
+        <div class="actions">
+            <button class="button" type="submit">Create account</button>
+            <a class="button button--ghost" href="{% url 'accounts:login' %}">Login instead</a>
+        </div>
     </form>
 </section>
 {% endblock %}

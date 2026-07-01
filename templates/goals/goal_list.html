@@ -4,30 +4,41 @@
 
 {% block content %}
 <section class="stack">
-    <div class="actions">
-        <h1>Goals</h1>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Direction</p>
+            <h1>Goals</h1>
+            <p class="lead">Keep the few outcomes that matter visible and easy to revisit.</p>
+        </div>
         <a class="button" href="{% url 'goals:create' %}">Create goal</a>
     </div>
 
     {% if goals %}
-    <ul class="goal-list">
+    <ul class="item-grid">
         {% for goal in goals %}
-        <li class="card">
+        <li class="card item-card">
             <h2><a href="{% url 'goals:detail' goal.slug %}">{{ goal.title }}</a></h2>
-            <p class="goal-meta">
-                {{ goal.get_type_display }} | {{ goal.get_status_display }} | {{ goal.get_priority_display }}
-                {% if goal.deadline %}| Deadline: {{ goal.deadline }}{% endif %}
-                {% if goal.is_archived %}| Archived{% endif %}
-            </p>
+            <div class="chip-row">
+                <span class="status-chip">{{ goal.get_type_display }}</span>
+                <span class="status-chip">{{ goal.get_status_display }}</span>
+                <span class="status-chip status-chip--priority">{{ goal.get_priority_display }}</span>
+                {% if goal.deadline %}<span class="status-chip">Due {{ goal.deadline }}</span>{% endif %}
+                {% if goal.is_archived %}<span class="status-chip">Archived</span>{% endif %}
+            </div>
             {% if goal.description %}
             <p>{{ goal.description|truncatechars:180 }}</p>
             {% endif %}
+            <div class="actions">
+                <a class="button button--small button--secondary" href="{% url 'goals:detail' goal.slug %}">Open</a>
+            </div>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <div class="card">
-        <p>No goals yet.</p>
+    <div class="card empty-state">
+        <strong>No goals yet.</strong>
+        <p>Create one active goal to give the daily dashboard a meaningful direction.</p>
+        <a class="button" href="{% url 'goals:create' %}">Create first goal</a>
     </div>
     {% endif %}
 </section>

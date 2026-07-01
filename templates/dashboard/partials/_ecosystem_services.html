@@ -1,0 +1,79 @@
+{% if ecosystem_service_panel %}
+<section class="ecosystem-panel" aria-labelledby="ecosystem-panel-title">
+    <div class="ecosystem-panel__header">
+        <div>
+            <p class="eyebrow">Local ecosystem</p>
+            <h2 id="ecosystem-panel-title">NANDE service center</h2>
+            <p class="lead">Jump between local services and see whether the workspace is live.</p>
+        </div>
+        <div class="ecosystem-panel__status {% if ecosystem_service_panel.all_healthy %}ecosystem-panel__status--ok{% endif %}">
+            <strong>{{ ecosystem_service_panel.healthy_count }}/{{ ecosystem_service_panel.total_count }}</strong>
+            <span>healthy</span>
+        </div>
+    </div>
+
+    <div class="ecosystem-service-grid">
+        {% for service in ecosystem_service_panel.services %}
+        <article class="ecosystem-service-card {% if service.is_current %}ecosystem-service-card--current{% endif %}">
+            <div class="ecosystem-service-card__top">
+                <div>
+                    <span class="ecosystem-service-card__label">{{ service.label }}</span>
+                    <h3>{{ service.role }}</h3>
+                </div>
+                {% if service.is_current %}
+                    <span class="status-chip status-chip--success">Current</span>
+                {% endif %}
+            </div>
+            <p>{{ service.description }}</p>
+            <div class="ecosystem-service-card__checks">
+                <span class="service-check service-check--{{ service.live.class }}">
+                    Live: {{ service.live.label }}
+                </span>
+                {% if service.ready %}
+                    <span class="service-check service-check--{{ service.ready.class }}">
+                        Ready: {{ service.ready.label }}
+                    </span>
+                {% else %}
+                    <span class="service-check service-check--neutral">Ready: health only</span>
+                {% endif %}
+                <span class="service-check service-check--{{ service.summary.class }}">
+                    Summary: {{ service.summary.label }}
+                </span>
+            </div>
+            {% if service.summary.metrics %}
+            <dl class="ecosystem-metric-grid">
+                {% for metric in service.summary.metrics|slice:":4" %}
+                <div>
+                    <dt>{{ metric.label }}</dt>
+                    <dd>{{ metric.value }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+            {% endif %}
+            {% if service.summary.recent_items %}
+            <div class="ecosystem-recent">
+                <span>Recent</span>
+                <ul>
+                    {% for item in service.summary.recent_items|slice:":2" %}
+                    <li>
+                        {% if item.url %}
+                            <a href="{{ item.url }}">{{ item.label }}</a>
+                        {% else %}
+                            <strong>{{ item.label }}</strong>
+                        {% endif %}
+                        {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <div class="actions">
+                <a class="button button--small {% if not service.is_current %}button--ghost{% endif %}" href="{{ service.url }}">
+                    Open {{ service.label }}
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

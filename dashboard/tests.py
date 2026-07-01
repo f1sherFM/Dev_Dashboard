@@ -1,15 +1,97 @@
 from datetime import date
 from datetime import datetime
+from urllib.error import URLError
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
-from dashboard.selectors import get_dashboard_context, get_week_range, get_weekly_summary
+from dashboard.selectors import get_dashboard_context, get_ecosystem_service_panel, get_week_range, get_weekly_summary
 from goals.models import Goal
 from habits.models import Habit, HabitEntry
 from projects_overview.models import ProjectSnapshot
 from reviews.models import DailyReview, WeeklyReflection
+
+
+class FakeHealthResponse:
+    def __init__(self, *, status=200, body=b'{"status":"ok"}'):
+        self.status = status
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, _exc_type, _exc_value, _traceback):
+        return False
+
+    def getcode(self):
+        return self.status
+
+    def read(self, _size=-1):
+        return self.body
+
+
+class EcosystemServicePanelTests(SimpleTestCase):
+    apps = [
+        {"id": "dev_dashboard", "label": "Home", "url": "http://home.local"},
+        {"id": "knowledge_system", "label": "Knowledge", "url": "http://knowledge.local"},
+        {"id": "knowledge_base", "label": "Base", "url": "http://base.local"},
+        {"id": "team_task_manager", "label": "Tasks", "url": "http://tasks.local"},
+    ]
+
+    @override_settings(
+        ECOSYSTEM_APPS=apps,
+        ECOSYSTEM_CURRENT_SERVICE="dev_dashboard",
+        ECOSYSTEM_HEALTH_TIMEOUT=0.05,
+        ECOSYSTEM_HEALTH_URLS={
+            "dev_dashboard": "http://home.local/healthz/",
+            "knowledge_system": "http://knowledge.local/healthz/",
+            "knowledge_base": "http://base.local/healthz/",
+            "team_task_manager": "http://tasks.local/healthz/",
+        },
+        ECOSYSTEM_READINESS_URLS={"team_task_manager": "http://tasks.local/readyz/"},
+        ECOSYSTEM_SUMMARY_URLS={
+            "dev_dashboard": "http://home.local/ecosystem/summary/",
+            "knowledge_system": "http://knowledge.local/ecosystem/summary/",
+            "knowledge_base": "http://base.local/ecosystem/summary/",
+            "team_task_manager": "http://tasks.local/ecosystem/summary/",
+        },
+    )
+    @patch("dashboard.selectors.urlopen")
+    def test_service_panel_combines_live_readiness_and_current_app(self, mock_urlopen):
+        def fake_urlopen(url, timeout):
+            self.assertEqual(timeout, 0.05)
+            if url == "http://base.local/healthz/":
+                raise URLError("service unavailable")
+            if url.endswith("/ecosystem/summary/"):
+                return FakeHealthResponse(
+                    body=(
+                        b'{"status":"ok","metrics":[{"label":"Items","value":3}],'
+                        b'"recent_items":[{"label":"Recent item","url":"/item/"}]}'
+                    )
+                )
+            return FakeHealthResponse()
+
+        mock_urlopen.side_effect = fake_urlopen
+
+        panel = get_ecosystem_service_panel()
+
+        services = {service["id"]: service for service in panel["services"]}
+        self.assertEqual(panel["total_count"], 4)
+        self.assertEqual(panel["healthy_count"], 3)
+        self.assertFalse(panel["all_healthy"])
+        self.assertTrue(services["dev_dashboard"]["is_current"])
+        self.assertEqual(services["dev_dashboard"]["live"]["label"], "Online")
+        self.assertEqual(services["knowledge_base"]["live"]["label"], "Offline")
+        self.assertEqual(services["team_task_manager"]["ready"]["label"], "Online")
+        self.assertEqual(services["team_task_manager"]["ready"]["class"], "success")
+        self.assertEqual(services["knowledge_system"]["summary"]["label"], "Loaded")
+        self.assertEqual(services["knowledge_system"]["summary"]["metrics"][0]["value"], 3)
+        self.assertEqual(
+            services["knowledge_system"]["summary"]["recent_items"][0]["url"],
+            "http://knowledge.local/item/",
+        )
 
 
 class DashboardSelectorTests(TestCase):
@@ -56,7 +138,7 @@ class DashboardSelectorTests(TestCase):
             overall_score=8,
         )
 
-        context = get_dashboard_context(today=today)
+        context = get_dashboard_context(today=today, include_ecosystem=False)
 
         self.assertEqual(context["today_habits_count"], 1)
         self.assertEqual(context["completed_habits_count"], 1)
@@ -95,7 +177,7 @@ class DashboardSelectorTests(TestCase):
             is_active=True,
         )
 
-        context = get_dashboard_context(today=today)
+        context = get_dashboard_context(today=today, include_ecosystem=False)
 
         titles = [item["title"] for item in context["attention_items"]]
         self.assertIn("Log today's habits", titles)

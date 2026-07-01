@@ -5,7 +5,7 @@
     </div>
 
     {% if todays_review %}
-    <p><strong>Today's review is complete.</strong></p>
+    <p><span class="status-chip status-chip--success">Complete</span></p>
     <p class="goal-meta">
         Mood: {{ todays_review.get_mood_display }} |
         Energy: {{ todays_review.energy_level }}/10 |
@@ -16,7 +16,7 @@
         <a class="button" href="{% url 'reviews:today' %}">Refine review</a>
     </div>
     {% else %}
-    <p><strong>Today's review is still open.</strong></p>
+    <p><span class="status-chip">Open</span></p>
     <p class="goal-meta">Capture wins, problems, lessons, and tomorrow's plan before the day ends.</p>
     <div class="actions">
         <a class="button" href="{% url 'reviews:today' %}">Write review</a>

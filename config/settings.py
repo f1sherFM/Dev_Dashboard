@@ -10,7 +10,51 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-key")
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+DEV_DASHBOARD_URL = os.getenv("DEV_DASHBOARD_URL", "http://127.0.0.1:8101")
+KNOWLEDGE_SYSTEM_URL = os.getenv("KNOWLEDGE_SYSTEM_URL", "http://127.0.0.1:8102")
+KNOWLEDGE_BASE_URL = os.getenv("KNOWLEDGE_BASE_URL", "http://127.0.0.1:8103")
+TASK_MANAGER_URL = os.getenv("TASK_MANAGER_URL", "http://127.0.0.1:8104")
+ECOSYSTEM_CURRENT_SERVICE = os.getenv("ECOSYSTEM_CURRENT_SERVICE", "dev_dashboard")
+ECOSYSTEM_HEALTH_TIMEOUT = float(os.getenv("ECOSYSTEM_HEALTH_TIMEOUT", "0.8"))
+ECOSYSTEM_URLS = {
+    "dev_dashboard": DEV_DASHBOARD_URL,
+    "knowledge_system": KNOWLEDGE_SYSTEM_URL,
+    "knowledge_base": KNOWLEDGE_BASE_URL,
+    "team_task_manager": TASK_MANAGER_URL,
+}
+ECOSYSTEM_APPS = [
+    {"id": "dev_dashboard", "label": "Home", "url": DEV_DASHBOARD_URL},
+    {"id": "knowledge_system", "label": "Knowledge", "url": KNOWLEDGE_SYSTEM_URL},
+    {"id": "knowledge_base", "label": "Base", "url": KNOWLEDGE_BASE_URL},
+    {"id": "team_task_manager", "label": "Tasks", "url": TASK_MANAGER_URL},
+]
+ECOSYSTEM_HEALTH_URLS = {
+    "dev_dashboard": os.getenv("DEV_DASHBOARD_HEALTH_URL", f"{DEV_DASHBOARD_URL.rstrip('/')}/healthz/"),
+    "knowledge_system": os.getenv("KNOWLEDGE_SYSTEM_HEALTH_URL", f"{KNOWLEDGE_SYSTEM_URL.rstrip('/')}/healthz/"),
+    "knowledge_base": os.getenv("KNOWLEDGE_BASE_HEALTH_URL", f"{KNOWLEDGE_BASE_URL.rstrip('/')}/healthz/"),
+    "team_task_manager": os.getenv("TASK_MANAGER_HEALTH_URL", f"{TASK_MANAGER_URL.rstrip('/')}/healthz/"),
+}
+ECOSYSTEM_READINESS_URLS = {
+    "team_task_manager": os.getenv("TASK_MANAGER_READINESS_URL", f"{TASK_MANAGER_URL.rstrip('/')}/readyz/"),
+}
+ECOSYSTEM_SUMMARY_URLS = {
+    "dev_dashboard": os.getenv("DEV_DASHBOARD_SUMMARY_URL", f"{DEV_DASHBOARD_URL.rstrip('/')}/ecosystem/summary/"),
+    "knowledge_system": os.getenv(
+        "KNOWLEDGE_SYSTEM_SUMMARY_URL", f"{KNOWLEDGE_SYSTEM_URL.rstrip('/')}/ecosystem/summary/"
+    ),
+    "knowledge_base": os.getenv("KNOWLEDGE_BASE_SUMMARY_URL", f"{KNOWLEDGE_BASE_URL.rstrip('/')}/ecosystem/summary/"),
+    "team_task_manager": os.getenv("TASK_MANAGER_SUMMARY_URL", f"{TASK_MANAGER_URL.rstrip('/')}/ecosystem/summary/"),
+}
 
 
 # Application definition
@@ -42,6 +86,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -54,6 +101,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.ecosystem",
             ],
         },
     },
@@ -101,9 +149,35 @@ USE_I18N = True
 USE_TZ = True
 
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
+
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if os.getenv("SECURE_PROXY_SSL_HEADER", "False").lower() == "true"
+    else None
+)
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", str(not DEBUG)).lower() == "true"
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+    os.getenv("SECURE_HSTS_INCLUDE_SUBDOMAINS", "False").lower() == "true"
+)
+SECURE_HSTS_PRELOAD = os.getenv("SECURE_HSTS_PRELOAD", "False").lower() == "true"
 
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "accounts:profile"

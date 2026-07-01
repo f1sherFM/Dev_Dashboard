@@ -3,17 +3,23 @@
 {% block title %}{{ habit.name }} | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="card">
-    <h1>{{ habit.name }}</h1>
-    <p class="goal-meta">
-        {{ habit.get_frequency_display }} | Target: {{ habit.target_count }} {{ habit.unit }} |
-        {{ habit.is_active|yesno:"Active,Inactive" }}
-    </p>
+<section class="card detail-card">
+    <div class="detail-header">
+        <div>
+            <p class="eyebrow">Habit</p>
+            <h1>{{ habit.name }}</h1>
+        </div>
+        <a class="button" href="{% url 'habits:edit' habit.slug %}">Edit habit</a>
+    </div>
+    <div class="chip-row">
+        <span class="status-chip">{{ habit.get_frequency_display }}</span>
+        <span class="status-chip">Target {{ habit.target_count }} {{ habit.unit }}</span>
+        <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:"Active,Inactive" }}</span>
+    </div>
     <p>{{ habit.description|default:"No description yet." }}</p>
 
     <div class="actions">
-        <a class="button" href="{% url 'habits:edit' habit.slug %}">Edit habit</a>
-        <a href="{% url 'habits:list' %}">Back to list</a>
+        <a class="button button--ghost" href="{% url 'habits:list' %}">Back to habits</a>
     </div>
 </section>
 

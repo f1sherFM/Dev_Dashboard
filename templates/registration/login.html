@@ -3,8 +3,10 @@
 {% block title %}Login | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="card">
+<section class="card form-card auth-card">
+    <p class="eyebrow">Welcome back</p>
     <h1>Login</h1>
+    <p class="goal-meta">Open your daily operating system.</p>
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
@@ -14,7 +16,10 @@
             {{ field.errors }}
         </div>
         {% endfor %}
-        <button class="button" type="submit">Login</button>
+        <div class="actions">
+            <button class="button" type="submit">Login</button>
+            <a class="button button--ghost" href="{% url 'accounts:signup' %}">Create account</a>
+        </div>
     </form>
 </section>
 {% endblock %}
