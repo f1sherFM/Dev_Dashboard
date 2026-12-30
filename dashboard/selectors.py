@@ -1,16 +1,20 @@
 import json
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import date
 from datetime import timedelta
-from urllib.parse import urljoin
+from math import isfinite
+from threading import BoundedSemaphore
+from time import monotonic
+from urllib.parse import urljoin, urlsplit
 from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from django.conf import settings
 from django.db.models import Avg
 from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from goals.models import Goal
 from habits.models import Habit, HabitEntry
@@ -51,115 +55,169 @@ def _build_week_link(target_date):
     return f"{reverse('dashboard:weekly')}?date={target_date.isoformat()}"
 
 
-def _probe_endpoint(url, *, timeout):
-    if not url:
-        return {
-            "configured": False,
-            "ok": None,
-            "label": "Not configured",
-            "status_code": None,
-            "detail": "",
-        }
+# Redirects must never forward service credentials, even back to the same host.
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
+
+def urlopen(request, *, timeout):
+    return build_opener(ProxyHandler({}), _NoRedirect()).open(request, timeout=timeout)
+
+
+def _web_url(url):
     try:
-        with urlopen(url, timeout=timeout) as response:
-            status_code = getattr(response, "status", response.getcode())
-            raw_body = response.read(512).decode("utf-8", errors="replace")
+        parts = urlsplit(url)
+        return bool(
+            parts.scheme in {"http", "https"} and parts.hostname
+            and not parts.username and not parts.password
+            and parts.port != 0 and not any(ch.isspace() for ch in url)
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+# Bound unfinished requests across concurrent page renders; a provider that
+# never finishes cannot allocate an unbounded number of network workers.
+_HTTP_SLOTS = BoundedSemaphore(18)
+
+
+def _read_json(url, *, timeout, max_bytes, token=""):
+    if not _web_url(url):
+        raise ValueError("Invalid endpoint")
+    headers = {"Accept": "application/json"}
+    if token:
+        # The token is never attached to a redirect or embedded in a URL.
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url, headers=headers)
+    if not _HTTP_SLOTS.acquire(blocking=False):
+        raise TimeoutError("Integration capacity exhausted")
+    deadline = monotonic() + timeout
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            status = response.getcode()
+            if not 200 <= status < 300 or response.headers.get_content_type() != "application/json":
+                raise ValueError("Invalid response")
+            declared_size = response.headers.get("Content-Length")
+            if declared_size is not None:
+                declared_size = int(declared_size)
+                if not 0 <= declared_size <= max_bytes:
+                    raise ValueError("Invalid response length")
+            # A bounded read detects overflow rather than parsing a truncated
+            # prefix. Read incrementally to enforce an overall body deadline.
+            read_chunk = getattr(response, "read1", response.read)
+            raw = bytearray()
+            while len(raw) <= max_bytes:
+                if monotonic() >= deadline:
+                    raise TimeoutError("Integration deadline exceeded")
+                chunk = read_chunk(min(8192, max_bytes + 1 - len(raw)))
+                if not chunk:
+                    break
+                raw.extend(chunk)
+            if len(raw) > max_bytes or (declared_size is not None and declared_size != len(raw)):
+                raise ValueError("Invalid response length")
+    finally:
+        _HTTP_SLOTS.release()
+    payload = json.loads(raw.decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid response")
+    return status, payload
+
+
+def _health_result(*, configured=True, ok=False, label="Offline", status_code=None, detail=""):
+    return dict(configured=configured, ok=ok, label=label, status_code=status_code, detail=detail)
+
+
+def _probe_endpoint(url, *, timeout, service_id):
+    if not url:
+        return _health_result(configured=False, ok=None, label="Not configured")
+    try:
+        code, payload = _read_json(url, timeout=timeout, max_bytes=8192)
+        ok = payload.get("status") == "ok" and payload.get("service", service_id) == service_id
+        return _health_result(ok=ok, label="Online" if ok else "Degraded", status_code=code)
     except HTTPError as exc:
-        return {
-            "configured": True,
-            "ok": False,
-            "label": "HTTP error",
-            "status_code": exc.code,
-            "detail": f"HTTP {exc.code}",
-        }
-    except (TimeoutError, URLError, OSError) as exc:
-        return {
-            "configured": True,
-            "ok": False,
-            "label": "Offline",
-            "status_code": None,
-            "detail": exc.__class__.__name__,
-        }
+        exc.close()
+        return _health_result(label="HTTP error", status_code=exc.code)
+    except (URLError, OSError):
+        return _health_result()
+    except (ValueError, TypeError):
+        return _health_result(label="Invalid response")
 
-    payload = {}
-    if raw_body:
-        try:
-            payload = json.loads(raw_body)
-        except json.JSONDecodeError:
-            payload = {}
 
-    payload_status = str(payload.get("status", "")).lower()
-    ok = 200 <= status_code < 300 and payload_status not in {"error", "fail", "failed", "down"}
+def _summary_result(*, ok=False, label="Unavailable", detail=""):
+    return dict(ok=ok, label=label, metrics=[], recent_items=[], links=[], detail=detail)
 
+
+def _valid_summary(payload, service_id):
+    if payload.get("status") != "ok" or payload.get("service") != service_id:
+        return False
+    generated_at = payload.get("generated_at")
+    if not isinstance(generated_at, str) or not parse_datetime(generated_at):
+        return False
+    for field in ("metrics", "recent_items", "links"):
+        items = payload.get(field)
+        if not isinstance(items, list):
+            return False
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("label"), str):
+                return False
+            if field == "metrics":
+                value = item.get("value")
+                if not isinstance(value, (str, int, float, bool)) or (
+                    isinstance(value, float) and not isfinite(value)
+                ):
+                    return False
+            elif not isinstance(item.get("url"), str) or (
+                "detail" in item and not isinstance(item["detail"], str)
+            ):
+                return False
+    return True
+
+
+def _parse_summary(payload, service_id):
+    if not _valid_summary(payload, service_id):
+        return _summary_result(detail="Invalid response")
     return {
-        "configured": True,
-        "ok": ok,
-        "label": "Online" if ok else "Degraded",
-        "status_code": status_code,
-        "detail": payload_status or f"HTTP {status_code}",
+        "ok": True,
+        "label": "Loaded",
+        "metrics": payload["metrics"][:6],
+        "recent_items": payload["recent_items"][:3],
+        "links": payload["links"][:3],
+        "detail": "ok",
+        "generated_at": payload["generated_at"],
     }
 
 
-def _fetch_summary(url, *, timeout):
+def _fetch_summary(url, *, timeout, service_id, token=""):
     if not url:
-        return {
-            "ok": None,
-            "label": "Not configured",
-            "metrics": [],
-            "recent_items": [],
-            "links": [],
-            "detail": "",
-        }
-
+        return _summary_result(ok=None, label="Not configured")
+    if service_id in {"dev_dashboard", "knowledge_system"} and not token:
+        return _summary_result(detail="Authorization required")
     try:
-        with urlopen(url, timeout=timeout) as response:
-            status_code = getattr(response, "status", response.getcode())
-            raw_body = response.read(4096).decode("utf-8", errors="replace")
+        _, payload = _read_json(url, timeout=timeout, max_bytes=65536, token=token)
+        return _parse_summary(payload, service_id)
     except HTTPError as exc:
-        return {
-            "ok": False,
-            "label": "Unavailable",
-            "metrics": [],
-            "recent_items": [],
-            "links": [],
-            "detail": f"HTTP {exc.code}",
-        }
-    except (TimeoutError, URLError, OSError) as exc:
-        return {
-            "ok": False,
-            "label": "Unavailable",
-            "metrics": [],
-            "recent_items": [],
-            "links": [],
-            "detail": exc.__class__.__name__,
-        }
-
-    try:
-        payload = json.loads(raw_body)
-    except json.JSONDecodeError:
-        payload = {}
-
-    status = str(payload.get("status", "")).lower()
-    ok = 200 <= status_code < 300 and status not in {"error", "fail", "failed", "down"}
-
-    return {
-        "ok": ok,
-        "label": "Loaded" if ok else "Unavailable",
-        "metrics": payload.get("metrics", [])[:6],
-        "recent_items": payload.get("recent_items", [])[:3],
-        "links": payload.get("links", [])[:3],
-        "detail": status or f"HTTP {status_code}",
-        "generated_at": payload.get("generated_at"),
-    }
+        exc.close()
+        return _summary_result(detail="Authorization required" if exc.code in {401, 403} else f"HTTP {exc.code}")
+    except (ValueError, TypeError, URLError, OSError):
+        return _summary_result(detail="Invalid or unavailable response")
 
 
 def _with_public_urls(summary, *, public_base_url):
     def normalize_link(item):
+        # Do not render non-web or off-service URLs supplied by a response.
         url = item.get("url", "")
-        if url:
-            item = {**item, "url": urljoin(f"{public_base_url.rstrip('/')}/", url)}
-        return item
+        try:
+            target = urljoin(f"{public_base_url.rstrip('/')}/", url)
+            if (
+                url and _web_url(target) and _web_url(public_base_url)
+                and urlsplit(target).netloc == urlsplit(public_base_url).netloc
+                and urlsplit(target).scheme == urlsplit(public_base_url).scheme
+            ):
+                return {**item, "url": target}
+        except (ValueError, TypeError):
+            pass
+        return {**item, "url": ""}
 
     return {
         **summary,
@@ -176,7 +234,7 @@ def _status_class(check):
     return "danger"
 
 
-def get_ecosystem_service_panel():
+def get_ecosystem_service_panel(*, include_summaries=False):
     apps = list(settings.ECOSYSTEM_APPS)
     timeout = settings.ECOSYSTEM_HEALTH_TIMEOUT
     endpoint_specs = []
@@ -188,28 +246,58 @@ def get_ecosystem_service_panel():
         readiness_url = settings.ECOSYSTEM_READINESS_URLS.get(service_id)
         if readiness_url:
             endpoint_specs.append((service_id, "ready", readiness_url))
-        summary_specs.append((service_id, settings.ECOSYSTEM_SUMMARY_URLS.get(service_id)))
+        if include_summaries:
+            url = settings.ECOSYSTEM_SUMMARY_URLS.get(service_id)
+            # Without an explicitly configured self-endpoint, the authenticated
+            # local page can reuse its own read layer, with no network or token.
+            if service_id != "dev_dashboard" or url:
+                token = (
+                    settings.ECOSYSTEM_SUMMARY_TOKENS.get(service_id, "")
+                    if service_id in {"dev_dashboard", "knowledge_system"} else ""
+                )
+                summary_specs.append((service_id, url, token))
 
     endpoint_results = {}
     summary_results = {}
     max_workers = min(len(endpoint_specs) + len(summary_specs), 10) or 1
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+    executor = ThreadPoolExecutor(max_workers=max_workers)
+    try:
         future_map = {
-            executor.submit(_probe_endpoint, url, timeout=timeout): (service_id, kind)
+            executor.submit(_probe_endpoint, url, timeout=timeout, service_id=service_id): (service_id, kind)
             for service_id, kind, url in endpoint_specs
         }
-        future_map.update(
-            {
-                executor.submit(_fetch_summary, url, timeout=timeout): (service_id, "summary")
-                for service_id, url in summary_specs
-            }
-        )
-        for future in as_completed(future_map):
-            service_id, kind = future_map[future]
-            if kind == "summary":
-                summary_results[service_id] = future.result()
+        future_map.update({
+            executor.submit(_fetch_summary, url, timeout=timeout, service_id=service_id, token=token):
+                (service_id, "summary")
+            for service_id, url, token in summary_specs
+        })
+        # Socket timeouts alone do not bound slow responses. Stop waiting at
+        # the panel deadline, and let any in-flight bounded HTTP operation end.
+        done, _ = wait(future_map, timeout=timeout * 2)
+        for future, (service_id, kind) in future_map.items():
+            fallback = _summary_result() if kind == "summary" else _health_result()
+            if future in done:
+                try:
+                    result = future.result()
+                except Exception:
+                    result = fallback
             else:
-                endpoint_results[(service_id, kind)] = future.result()
+                result = fallback
+            if kind == "summary":
+                summary_results[service_id] = result
+            else:
+                endpoint_results[(service_id, kind)] = result
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+    if include_summaries and any(
+        app["id"] == "dev_dashboard" for app in apps
+    ) and not settings.ECOSYSTEM_SUMMARY_URLS.get("dev_dashboard"):
+        from core.views import build_ecosystem_summary
+
+        summary_results["dev_dashboard"] = _parse_summary(
+            build_ecosystem_summary(), "dev_dashboard"
+        )
 
     services = []
     for app in apps:
@@ -223,14 +311,10 @@ def get_ecosystem_service_panel():
         summary = _with_public_urls(
             summary_results.get(
                 service_id,
-                {
-                    "ok": None,
-                    "label": "Not configured",
-                    "metrics": [],
-                    "recent_items": [],
-                    "links": [],
-                    "detail": "",
-                },
+                _summary_result(
+                    ok=None,
+                    label="Not configured" if include_summaries else "Sign in required",
+                ),
             ),
             public_base_url=app["url"],
         )
@@ -393,7 +477,7 @@ def get_dashboard_context(*, today=None, include_ecosystem=True):
         )
 
     return {
-        "ecosystem_service_panel": get_ecosystem_service_panel() if include_ecosystem else None,
+        "ecosystem_service_panel": get_ecosystem_service_panel(include_summaries=True) if include_ecosystem else None,
         "today": today,
         "today_habits": today_habits,
         "habits_needing_log": habits_needing_log,

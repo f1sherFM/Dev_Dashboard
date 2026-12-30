@@ -1,25 +1,16 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from .forms import SignUpForm
 from .selectors import get_profile_for_user
-from .services import register_user
 
 
 def signup_view(request):
     if request.user.is_authenticated:
         return redirect("accounts:profile")
 
-    form = SignUpForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = register_user(
-            username=form.cleaned_data["username"],
-            password=form.cleaned_data["password1"],
-            email=form.cleaned_data["email"],
-        )
-        return redirect("accounts:login")
-
-    return render(request, "accounts/signup.html", {"form": form})
+    # Enrollment is an operator action; a public bootstrap race must never
+    # create an account on a fresh single-owner installation.
+    return render(request, "accounts/signup.html", status=403)
 
 
 @login_required

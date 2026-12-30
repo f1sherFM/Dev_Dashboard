@@ -1,25 +1,9 @@
 {% extends "base.html" %}
-
-{% block title %}Sign Up | Dev Dashboard{% endblock %}
-
+{% block title %}Owner setup | Dev Dashboard{% endblock %}
 {% block content %}
 <section class="card form-card auth-card">
-    <p class="eyebrow">Start</p>
-    <h1>Create account</h1>
-    <p class="goal-meta">Create your local NANDE Home account.</p>
-    <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-row">
-            {{ field.label_tag }}
-            {{ field }}
-            {{ field.errors }}
-        </div>
-        {% endfor %}
-        <div class="actions">
-            <button class="button" type="submit">Create account</button>
-            <a class="button button--ghost" href="{% url 'accounts:login' %}">Login instead</a>
-        </div>
-    </form>
+    <h1>Owner setup</h1>
+    <p>This personal workspace is provisioned by its operator. Public registration is disabled.</p>
+    <a class="button" href="{% url 'accounts:login' %}">Back to login</a>
 </section>
 {% endblock %}

@@ -1,17 +1,12 @@
 from django.db import transaction
-from django.template.defaultfilters import slugify
+
+from core.slugs import allocate_slug
 
 from .models import Habit, HabitEntry
 
 
-def _generate_unique_slug(name):
-    base_slug = slugify(name) or "habit"
-    slug = base_slug
-    index = 2
-    while Habit.objects.filter(slug=slug).exists():
-        slug = f"{base_slug}-{index}"
-        index += 1
-    return slug
+def _generate_unique_slug(value):
+    return allocate_slug(Habit, value, "habit")
 
 
 @transaction.atomic
