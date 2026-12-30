@@ -1,0 +1,55 @@
+name: P1 PostgreSQL validation (QA branch only)
+on:
+  push:
+    branches: ['qa/nande-p1-dashboard-postgres']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: qa
+          POSTGRES_DB: qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qa"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DEBUG: 'True'
+      ALLOWED_HOSTS: '127.0.0.1,localhost,testserver'
+      DATABASE_URL: 'postgresql://qa:qa@127.0.0.1:5432/qa'
+      DEV_DASHBOARD_HEALTH_URL: ''
+      KNOWLEDGE_SYSTEM_HEALTH_URL: ''
+      KNOWLEDGE_BASE_HEALTH_URL: ''
+      TASK_MANAGER_HEALTH_URL: ''
+      TASK_MANAGER_READINESS_URL: ''
+      DEV_DASHBOARD_SUMMARY_URL: ''
+      KNOWLEDGE_SYSTEM_SUMMARY_URL: ''
+      KNOWLEDGE_BASE_SUMMARY_URL: ''
+      TASK_MANAGER_SUMMARY_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify unchanged candidate
+        run: git diff --exit-code ead35b388181f10ac2f17866ca849dfdc2a9c892 HEAD -- . ':!.github/workflows/nande-p1-qa.yml'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt
+      - name: Check and test isolated PostgreSQL
+        run: |
+          export SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')"
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+          python manage.py test --noinput
