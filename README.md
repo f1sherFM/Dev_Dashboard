@@ -27,7 +27,7 @@ This is still a single-user product line. Multi-user support remains intentional
 
 The current release includes:
 
-- authentication with signup, login, logout, and profile page
+- owner-only authentication with login, logout, and profile page
 - goal management
 - habit management and daily habit entry logging
 - lightweight habit progress layer:
@@ -307,11 +307,46 @@ DATABASE_URL=
 python manage.py migrate
 ```
 
-### 5. Create an admin user
+### 5. Provision the single workspace owner
 
 ```powershell
 python manage.py createsuperuser
 ```
+
+Set `NANDE_OWNER_USERNAME` to that account's exact username in the local
+environment. The application allows only this active account to sign in,
+including to Django admin. Existing installations with exactly one active
+account may omit this setting. If more than one active account exists and no
+owner is selected, authentication fails closed until an operator explicitly
+selects the intended owner. Existing accounts/data are not removed. Public
+registration is disabled even for a fresh database. Use the local management
+command for owner provisioning and sign in again after upgrading.
+
+### NANDE service integration
+
+Health checks expose only status. The private ecosystem summary requires a
+service-specific `NANDE_SUMMARY_TOKEN`. Generate and distribute this secret
+outside Git. A missing configured token disables the summary (403); missing or
+incorrect bearer credentials receive 401. The endpoint sends no-store responses
+and browser login is not an alternative to its bearer credentials.
+
+For an authenticated dashboard to fetch a remote Dev Dashboard or Knowledge
+System summary, explicitly configure the corresponding
+`DEV_DASHBOARD_SUMMARY_URL` / `KNOWLEDGE_SYSTEM_SUMMARY_URL` and
+`DEV_DASHBOARD_SUMMARY_TOKEN` / `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN`. Each
+consumer token must match the respective producer's token; do not share
+producer secrets between services. Use trusted internal endpoints or HTTPS;
+never put a token in a URL. No credentials are sent to health endpoints,
+Knowledge Base or Team Task Manager; redirects are not followed. Unconfigured
+local Dev Dashboard summaries use the local owner-only read layer. Signed-out
+visitors only see health status. A failed provider cannot prevent the others
+from displaying; an incompatible/unauthorized summary remains unavailable.
+
+The admin-record repair migrations preserve existing valid slugs and assign
+usable slugs to old blank or invalid ones. A completed legacy goal whose
+completion date was never recorded remains unknown, rather than receiving an
+invented historical timestamp. Review such records manually; new status
+transitions through admin track their completion date.
 
 ### 6. Start the development server
 

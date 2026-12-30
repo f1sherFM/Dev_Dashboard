@@ -2,14 +2,16 @@ from datetime import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.views.decorators.cache import never_cache
 
 from .selectors import get_dashboard_context, get_ecosystem_service_panel, get_weekly_summary
 
+@never_cache
 def home(request):
     if request.user.is_authenticated:
         context = get_dashboard_context()
     else:
-        context = {"ecosystem_service_panel": get_ecosystem_service_panel()}
+        context = {"ecosystem_service_panel": get_ecosystem_service_panel(include_summaries=False)}
     return render(request, "dashboard/home.html", context)
 
 

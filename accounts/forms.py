@@ -1,11 +1,1 @@
-from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import User
-
-
-class SignUpForm(UserCreationForm):
-    email = forms.EmailField(required=False)
-
-    class Meta(UserCreationForm.Meta):
-        model = User
-        fields = ("username", "email")
+"""Account form definitions are provided by Django's owner login flow."""

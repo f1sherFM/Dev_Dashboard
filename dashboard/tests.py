@@ -1,6 +1,11 @@
 from datetime import date
 from datetime import datetime
-from urllib.error import URLError
+from email.message import Message
+import json
+from urllib.parse import urlsplit
+from django.urls import reverse
+from urllib.error import HTTPError, URLError
+from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -15,9 +20,12 @@ from reviews.models import DailyReview, WeeklyReflection
 
 
 class FakeHealthResponse:
-    def __init__(self, *, status=200, body=b'{"status":"ok"}'):
+    def __init__(self, *, status=200, body=b'{"status":"ok"}', content_type="application/json"):
         self.status = status
         self.body = body
+        self.offset = 0
+        self.headers = Message()
+        self.headers["Content-Type"] = content_type
 
     def __enter__(self):
         return self
@@ -29,7 +37,9 @@ class FakeHealthResponse:
         return self.status
 
     def read(self, _size=-1):
-        return self.body
+        start = self.offset
+        self.offset = min(len(self.body), start + _size)
+        return self.body[start:self.offset]
 
 
 class EcosystemServicePanelTests(SimpleTestCase):
@@ -43,7 +53,7 @@ class EcosystemServicePanelTests(SimpleTestCase):
     @override_settings(
         ECOSYSTEM_APPS=apps,
         ECOSYSTEM_CURRENT_SERVICE="dev_dashboard",
-        ECOSYSTEM_HEALTH_TIMEOUT=0.05,
+        ECOSYSTEM_HEALTH_TIMEOUT=2,
         ECOSYSTEM_HEALTH_URLS={
             "dev_dashboard": "http://home.local/healthz/",
             "knowledge_system": "http://knowledge.local/healthz/",
@@ -51,6 +61,7 @@ class EcosystemServicePanelTests(SimpleTestCase):
             "team_task_manager": "http://tasks.local/healthz/",
         },
         ECOSYSTEM_READINESS_URLS={"team_task_manager": "http://tasks.local/readyz/"},
+        ECOSYSTEM_SUMMARY_TOKENS={"dev_dashboard": "dd-fixture", "knowledge_system": "ks-fixture"},
         ECOSYSTEM_SUMMARY_URLS={
             "dev_dashboard": "http://home.local/ecosystem/summary/",
             "knowledge_system": "http://knowledge.local/ecosystem/summary/",
@@ -60,22 +71,31 @@ class EcosystemServicePanelTests(SimpleTestCase):
     )
     @patch("dashboard.selectors.urlopen")
     def test_service_panel_combines_live_readiness_and_current_app(self, mock_urlopen):
-        def fake_urlopen(url, timeout):
-            self.assertEqual(timeout, 0.05)
+        def fake_urlopen(request, timeout):
+            self.assertEqual(timeout, 2)
+            url = request.full_url
+            service = {
+                "home.local": "dev_dashboard", "knowledge.local": "knowledge_system",
+                "base.local": "knowledge_base", "tasks.local": "team_task_manager",
+            }[urlsplit(url).hostname]
             if url == "http://base.local/healthz/":
                 raise URLError("service unavailable")
             if url.endswith("/ecosystem/summary/"):
-                return FakeHealthResponse(
-                    body=(
-                        b'{"status":"ok","metrics":[{"label":"Items","value":3}],'
-                        b'"recent_items":[{"label":"Recent item","url":"/item/"}]}'
-                    )
-                )
+                token = {"dev_dashboard": "dd-fixture", "knowledge_system": "ks-fixture"}.get(service)
+                self.assertEqual(request.get_header("Authorization"), f"Bearer {token}" if token else None)
+                return FakeHealthResponse(body=json.dumps({
+                    "status": "ok", "service": service,
+                    "generated_at": "2026-04-09T00:00:00+00:00",
+                    "metrics": [{"label": "Items", "value": 3}],
+                    "recent_items": [{"label": "Recent item", "url": "/item/"}],
+                    "links": [],
+                }).encode())
+            self.assertIsNone(request.get_header("Authorization"))
             return FakeHealthResponse()
 
         mock_urlopen.side_effect = fake_urlopen
 
-        panel = get_ecosystem_service_panel()
+        panel = get_ecosystem_service_panel(include_summaries=True)
 
         services = {service["id"]: service for service in panel["services"]}
         self.assertEqual(panel["total_count"], 4)
@@ -408,3 +428,157 @@ class DashboardWeeklyPageTests(TestCase):
         self.assertContains(response, "Edit weekly reflection")
         self.assertContains(response, "Strong shipping")
         self.assertContains(response, "Close the last gaps")
+
+
+@override_settings(
+    NANDE_OWNER_USERNAME="owner",
+    ECOSYSTEM_HEALTH_TIMEOUT=2,
+    ECOSYSTEM_APPS=[
+        {"id": "knowledge_system", "label": "Knowledge", "url": "http://knowledge.example"},
+        {"id": "team_task_manager", "label": "Tasks", "url": "http://tasks.example"},
+    ],
+    ECOSYSTEM_HEALTH_URLS={
+        "knowledge_system": "http://knowledge.example/health",
+        "team_task_manager": "http://tasks.example/health",
+    },
+    ECOSYSTEM_READINESS_URLS={},
+    ECOSYSTEM_SUMMARY_URLS={
+        "knowledge_system": "http://knowledge.example/summary",
+        "team_task_manager": "http://tasks.example/summary",
+    },
+    ECOSYSTEM_SUMMARY_TOKENS={"knowledge_system": "disposable-fixture"},
+)
+class EcosystemBoundaryTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="owner")
+        self.payload = {
+            "status": "ok", "service": "knowledge_system",
+            "generated_at": "2026-04-09T00:00:00+00:00",
+            "metrics": [{"label": "Synthetic private metric", "value": 2}],
+            "recent_items": [], "links": [],
+        }
+
+    def test_anonymous_home_only_performs_public_health_checks(self):
+        with patch("dashboard.selectors.urlopen", side_effect=lambda *a, **k: FakeHealthResponse()) as transport:
+            response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(transport.call_count, 2)
+        for call in transport.call_args_list:
+            request = call.args[0]
+            self.assertTrue(request.full_url.endswith("/health"))
+            self.assertIsNone(request.get_header("Authorization"))
+        self.assertNotContains(response, "Synthetic private metric")
+
+    def test_owner_home_isolates_failed_service_and_retains_valid_summary(self):
+        self.client.force_login(self.owner)
+        for bad_response in (
+            FakeHealthResponse(body=b"<html>Login</html>", content_type="text/html"),
+            FakeHealthResponse(body=b"[]"),
+            FakeHealthResponse(body=b"{}"),
+            FakeHealthResponse(body=b""),
+            FakeHealthResponse(body=b"x" * 65537),
+            FakeHealthResponse(body=b'{"status":"ok","metrics":null}'),
+        ):
+            with self.subTest(body=bad_response.body[:40]):
+                def transport(request, timeout):
+                    if request.full_url.endswith("/health"):
+                        self.assertIsNone(request.get_header("Authorization"))
+                        return FakeHealthResponse()
+                    if urlsplit(request.full_url).hostname == "knowledge.example":
+                        self.assertEqual(request.get_header("Authorization"), "Bearer disposable-fixture")
+                        return FakeHealthResponse(body=json.dumps(self.payload).encode())
+                    self.assertIsNone(request.get_header("Authorization"))
+                    return bad_response
+
+                with patch("dashboard.selectors.urlopen", side_effect=transport):
+                    response = self.client.get("/")
+                self.assertContains(response, "Synthetic private metric")
+                self.assertIn("no-store", response.headers["Cache-Control"])
+                services = {s["id"]: s for s in response.context["ecosystem_service_panel"]["services"]}
+                self.assertEqual(services["team_task_manager"]["summary"]["label"], "Unavailable")
+                self.assertEqual(services["team_task_manager"]["summary"]["metrics"], [])
+                self.assertEqual(services["knowledge_system"]["summary"]["label"], "Loaded")
+
+    def test_html_health_is_not_green(self):
+        with patch("dashboard.selectors.urlopen", side_effect=lambda *a, **k: FakeHealthResponse(
+            body=b"<html>Sign in</html>", content_type="text/html"
+        )):
+            response = self.client.get("/")
+        self.assertEqual(response.context["ecosystem_service_panel"]["healthy_count"], 0)
+
+    @override_settings(ECOSYSTEM_SUMMARY_TOKENS={})
+    def test_private_service_without_token_is_not_contacted(self):
+        self.client.force_login(self.owner)
+        with patch("dashboard.selectors.urlopen", side_effect=lambda *a, **k: FakeHealthResponse()) as transport:
+            response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Authorization required")
+        self.assertNotIn("http://knowledge.example/summary", [
+            call.args[0].full_url for call in transport.call_args_list
+        ])
+
+
+    def test_summary_authorization_failure_is_explained_without_upstream_data(self):
+        self.client.force_login(self.owner)
+        for status in (401, 403):
+            with self.subTest(status=status):
+                def transport(request, timeout):
+                    if request.full_url == "http://knowledge.example/summary":
+                        raise HTTPError(
+                            request.full_url, status, "Authentication failed",
+                            None, BytesIO(b"private-upstream-body"),
+                        )
+                    return FakeHealthResponse()
+
+                with patch("dashboard.selectors.urlopen", side_effect=transport):
+                    response = self.client.get("/")
+                self.assertContains(response, "Authorization required")
+                self.assertNotContains(response, "private-upstream-body")
+                self.assertNotContains(response, "disposable-fixture")
+                services = {s["id"]: s for s in response.context["ecosystem_service_panel"]["services"]}
+                self.assertEqual(services["knowledge_system"]["summary"]["label"], "Unavailable")
+                self.assertEqual(services["knowledge_system"]["summary"]["metrics"], [])
+
+    def test_real_transport_does_not_follow_summary_redirect(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+
+        seen = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def do_GET(self):
+                seen.append((self.path, self.headers.get("Authorization")))
+                if self.path == "/summary":
+                    self.send_response(302)
+                    self.send_header("Location", "/login")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(b'{"status":"ok"}')
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            base = f"http://127.0.0.1:{server.server_address[1]}"
+            try:
+                with override_settings(
+                    ECOSYSTEM_APPS=[{"id": "knowledge_system", "label": "Knowledge", "url": base}],
+                    ECOSYSTEM_HEALTH_URLS={"knowledge_system": base + "/health"},
+                    ECOSYSTEM_SUMMARY_URLS={"knowledge_system": base + "/summary"},
+                    ECOSYSTEM_HEALTH_TIMEOUT=2,
+                ):
+                    self.client.force_login(self.owner)
+                    response = self.client.get("/")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["ecosystem_service_panel"]["services"][0]["summary"]["label"], "Unavailable")
+                self.assertCountEqual(seen, [
+                    ("/health", None), ("/summary", "Bearer disposable-fixture"),
+                ])
+            finally:
+                server.shutdown()
+                worker.join()

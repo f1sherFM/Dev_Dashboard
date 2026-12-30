@@ -1,18 +1,28 @@
 from django.db import transaction
-from django.template.defaultfilters import slugify
 from django.utils import timezone
+
+from core.slugs import allocate_slug
 
 from .models import Goal, GoalStatus
 
 
-def _generate_unique_slug(title):
-    base_slug = slugify(title) or "goal"
-    slug = base_slug
-    index = 2
-    while Goal.objects.filter(slug=slug).exists():
-        slug = f"{base_slug}-{index}"
-        index += 1
-    return slug
+def _generate_unique_slug(value):
+    return allocate_slug(Goal, value, "goal")
+
+
+def apply_completion_timestamp(goal, *, previous_status=None):
+    if goal.status != GoalStatus.COMPLETED:
+        goal.completed_at = None
+    elif previous_status != GoalStatus.COMPLETED:
+        goal.completed_at = timezone.now()
+
+
+def sync_existing_completion(goal):
+    # ModelForm validation may already have changed the instance's status.
+    # Inspect the persisted state under the surrounding write transaction.
+    previous = Goal.objects.select_for_update().values("status", "completed_at").get(pk=goal.pk)
+    goal.completed_at = previous["completed_at"]
+    apply_completion_timestamp(goal, previous_status=previous["status"])
 
 
 @transaction.atomic
@@ -44,10 +54,7 @@ def update_goal(*, goal, title, description="", type, status, priority, deadline
     goal.deadline = deadline
     goal.is_archived = is_archived
 
-    if status == GoalStatus.COMPLETED and goal.completed_at is None:
-        goal.completed_at = timezone.now()
-    elif status != GoalStatus.COMPLETED:
-        goal.completed_at = None
+    sync_existing_completion(goal)
 
     goal.full_clean()
     goal.save()

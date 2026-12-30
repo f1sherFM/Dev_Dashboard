@@ -1,6 +1,10 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
 from goals.models import Goal
 from habits.models import Habit, HabitEntry
@@ -12,7 +16,22 @@ def healthz(request):
     return JsonResponse({"status": "ok", "service": "dev_dashboard"})
 
 
-def ecosystem_summary(_request):
+@never_cache
+@require_GET
+def ecosystem_summary(request):
+    token = settings.NANDE_SUMMARY_TOKEN
+    if not token:
+        return JsonResponse({"status": "error"}, status=403)
+    supplied = request.headers.get("Authorization", "")
+    if not constant_time_compare(supplied, f"Bearer {token}"):
+        response = JsonResponse({"status": "error"}, status=401)
+        response["WWW-Authenticate"] = "Bearer"
+        return response
+
+    return JsonResponse(build_ecosystem_summary())
+
+
+def build_ecosystem_summary():
     today = timezone.localdate()
     active_goals = Goal.objects.filter(status="active", is_archived=False)
     active_projects = ProjectSnapshot.objects.filter(is_active=True)
@@ -36,26 +55,24 @@ def ecosystem_summary(_request):
         for goal in latest_goals[: max(0, 3 - len(recent_items))]
     )
 
-    return JsonResponse(
-        {
-            "service": "dev_dashboard",
-            "status": "ok",
-            "generated_at": timezone.now().isoformat(),
-            "metrics": [
-                {"label": "Active goals", "value": active_goals.count()},
-                {"label": "Active habits", "value": Habit.objects.filter(is_active=True).count()},
-                {"label": "Habits logged today", "value": today_habit_entries.values("habit_id").distinct().count()},
-                {"label": "Active projects", "value": active_projects.count()},
-                {
-                    "label": "Review today",
-                    "value": "Done" if DailyReview.objects.filter(date=today).exists() else "Open",
-                },
-            ],
-            "recent_items": recent_items,
-            "links": [
-                {"label": "Weekly summary", "url": reverse("dashboard:weekly")},
-                {"label": "Goals", "url": reverse("goals:list")},
-                {"label": "Projects", "url": reverse("projects_overview:list")},
-            ],
-        }
-    )
+    return {
+        "service": "dev_dashboard",
+        "status": "ok",
+        "generated_at": timezone.now().isoformat(),
+        "metrics": [
+            {"label": "Active goals", "value": active_goals.count()},
+            {"label": "Active habits", "value": Habit.objects.filter(is_active=True).count()},
+            {"label": "Habits logged today", "value": today_habit_entries.values("habit_id").distinct().count()},
+            {"label": "Active projects", "value": active_projects.count()},
+            {
+                "label": "Review today",
+                "value": "Done" if DailyReview.objects.filter(date=today).exists() else "Open",
+            },
+        ],
+        "recent_items": recent_items,
+        "links": [
+            {"label": "Weekly summary", "url": reverse("dashboard:weekly")},
+            {"label": "Goals", "url": reverse("goals:list")},
+            {"label": "Projects", "url": reverse("projects_overview:list")},
+        ],
+    }

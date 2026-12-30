@@ -37,7 +37,7 @@
                     <span class="service-check service-check--neutral">Ready: health only</span>
                 {% endif %}
                 <span class="service-check service-check--{{ service.summary.class }}">
-                    Summary: {{ service.summary.label }}
+                    Summary: {{ service.summary.label }}{% if service.summary.ok == False and service.summary.detail %} ({{ service.summary.detail }}){% endif %}
                 </span>
             </div>
             {% if service.summary.metrics %}

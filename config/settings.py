@@ -20,6 +20,10 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+NANDE_OWNER_USERNAME = os.getenv("NANDE_OWNER_USERNAME", "")
+NANDE_SUMMARY_TOKEN = os.getenv("NANDE_SUMMARY_TOKEN", "")
+AUTHENTICATION_BACKENDS = ["accounts.backends.OwnerBackend"]
+
 DEV_DASHBOARD_URL = os.getenv("DEV_DASHBOARD_URL", "http://127.0.0.1:8101")
 KNOWLEDGE_SYSTEM_URL = os.getenv("KNOWLEDGE_SYSTEM_URL", "http://127.0.0.1:8102")
 KNOWLEDGE_BASE_URL = os.getenv("KNOWLEDGE_BASE_URL", "http://127.0.0.1:8103")
@@ -48,12 +52,14 @@ ECOSYSTEM_READINESS_URLS = {
     "team_task_manager": os.getenv("TASK_MANAGER_READINESS_URL", f"{TASK_MANAGER_URL.rstrip('/')}/readyz/"),
 }
 ECOSYSTEM_SUMMARY_URLS = {
-    "dev_dashboard": os.getenv("DEV_DASHBOARD_SUMMARY_URL", f"{DEV_DASHBOARD_URL.rstrip('/')}/ecosystem/summary/"),
-    "knowledge_system": os.getenv(
-        "KNOWLEDGE_SYSTEM_SUMMARY_URL", f"{KNOWLEDGE_SYSTEM_URL.rstrip('/')}/ecosystem/summary/"
-    ),
+    "dev_dashboard": os.getenv("DEV_DASHBOARD_SUMMARY_URL", ""),
+    "knowledge_system": os.getenv("KNOWLEDGE_SYSTEM_SUMMARY_URL", ""),
     "knowledge_base": os.getenv("KNOWLEDGE_BASE_SUMMARY_URL", f"{KNOWLEDGE_BASE_URL.rstrip('/')}/ecosystem/summary/"),
     "team_task_manager": os.getenv("TASK_MANAGER_SUMMARY_URL", f"{TASK_MANAGER_URL.rstrip('/')}/ecosystem/summary/"),
+}
+ECOSYSTEM_SUMMARY_TOKENS = {
+    "dev_dashboard": os.getenv("DEV_DASHBOARD_SUMMARY_TOKEN", ""),
+    "knowledge_system": os.getenv("KNOWLEDGE_SYSTEM_SUMMARY_TOKEN", ""),
 }
 
 

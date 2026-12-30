@@ -30,7 +30,6 @@
                 <a href="{% url 'projects_overview:list' %}" {% if request.resolver_match.app_name == "projects_overview" %}aria-current="page"{% endif %}>Projects</a>
                 {% else %}
                 <a href="{% url 'accounts:login' %}">Login</a>
-                <a href="{% url 'accounts:signup' %}">Sign up</a>
                 {% endif %}
             </nav>
 
