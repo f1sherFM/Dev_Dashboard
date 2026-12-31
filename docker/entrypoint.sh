@@ -11,6 +11,9 @@ import django
 from django.db import connection
 from django.db.utils import OperationalError
 
+from config.container import server_port
+
+server_port()  # Reject invalid configuration before applying any migrations.
 django.setup()
 
 max_attempts = int(os.getenv("DB_WAIT_ATTEMPTS", "30"))

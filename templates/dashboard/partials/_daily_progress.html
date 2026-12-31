@@ -1,0 +1,29 @@
+<aside id="daily-progress" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="today-panel">
+        <div class="today-panel__top">
+            <span>Daily progress</span>
+            <strong>{{ daily_completion_percent }}%</strong>
+            <div class="progress-bar" aria-label="Habit completion">
+                <span style="width: {{ daily_completion_percent }}%"></span>
+            </div>
+        </div>
+        <div class="metric-row">
+            <div>
+                <strong>{{ completed_habits_count }}/{{ today_habits_count }}</strong>
+                <span>habits logged</span>
+            </div>
+            <div>
+                <strong>{{ attention_items|length }}</strong>
+                <span>attention</span>
+            </div>
+        </div>
+        <div class="metric-row">
+            <div>
+                <strong>{% if todays_review %}Done{% else %}Open{% endif %}</strong>
+                <span>review</span>
+            </div>
+            <div>
+                <strong>{{ active_project_count }}</strong>
+                <span>projects</span>
+            </div>
+        </div>
+    </aside>

@@ -4,12 +4,12 @@
 
 {% block content %}
 <section class="week-nav">
-    <a class="week-nav__link" href="{{ previous_week_url }}">Previous week</a>
+    {% if previous_week_url %}<a class="week-nav__link" href="{{ previous_week_url }}">Previous week</a>{% endif %}
     <div class="week-nav__center">
         <strong>{{ week_start }} to {{ week_end }}</strong>
         <span class="muted">{{ week_label|title }}</span>
     </div>
-    <a class="week-nav__link" href="{{ next_week_url }}">Next week</a>
+    {% if next_week_url %}<a class="week-nav__link" href="{{ next_week_url }}">Next week</a>{% endif %}
 </section>
 
 {% if not is_current_week %}
@@ -85,27 +85,28 @@
             <h2>Habits</h2>
             <a href="{% url 'habits:list' %}">All habits</a>
         </div>
+        <p class="goal-meta">Current active habits and habits with entries in this week. Completions and last-done dates are for the selected week only.</p>
         {% if habits %}
         <ul class="compact-list">
             {% for habit in habits %}
             <li class="compact-list__item">
                 <div>
-                    <strong>{{ habit.name }}</strong>
+                    <strong>{{ habit.name }}</strong>{% if not habit.is_active %} (inactive){% endif %}
                     <div class="goal-meta">
                         Weekly completions: {{ habit.weekly_completion_count }}
-                        {% if habit.last_completed_date %}| Last done: {{ habit.last_completed_date }}{% endif %}
+                        {% if habit.last_completed_date %}| Last done this week: {{ habit.last_completed_date }}{% endif %}
                     </div>
                 </div>
             </li>
             {% endfor %}
         </ul>
         {% else %}
-        <p>No active habits to summarize.</p>
+        <p>No habits to summarize.</p>
         {% endif %}
         {% if habits_with_no_completions %}
         <p class="goal-meta"><strong>No completions this week:</strong> {% for habit in habits_with_no_completions %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         {% else %}
-        <p class="goal-meta">Every active habit was completed at least once this week.</p>
+        {% if habits %}<p class="goal-meta">Every listed habit was completed at least once this week.</p>{% endif %}
         {% endif %}
         {% if habits_completed_multiple_times %}
         <p class="goal-meta"><strong>Repeated habits:</strong> {% for habit in habits_completed_multiple_times %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>

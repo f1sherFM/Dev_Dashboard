@@ -1,9 +1,10 @@
-from datetime import date, datetime
-
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+
+from core.report_dates import iso_date, report_date
 
 from .forms import DailyReviewForm, WeeklyReflectionForm
 from .selectors import get_review_by_date, get_reviews_for_history, get_weekly_reflection
@@ -20,20 +21,25 @@ def _render_today_review_block(request, *, form, review, today):
 
 @login_required
 def today_review_view(request):
-    today = date.today()
-    review = get_review_by_date(today).first()
-    form = DailyReviewForm(request.POST or None, instance=review, initial={"date": today})
+    today = timezone.localdate()
+    # When a different date is submitted, edit that day's row instead of
+    # binding its fields to today's review. An invalid date stays a form error.
+    target = today
+    if request.method == "POST":
+        try:
+            target = DailyReviewForm.base_fields["date"].clean(request.POST.get("date"))
+        except ValidationError:
+            pass
+    review = get_review_by_date(target).first()
+    form = DailyReviewForm(request.POST if request.method == "POST" else None, instance=review, initial={"date": today})
     if request.method == "POST" and form.is_valid():
         review = create_or_update_review(**form.cleaned_data)
         form = DailyReviewForm(instance=review)
-        if request.headers.get("HX-Request") == "true":
-            return _render_today_review_block(request, form=form, review=review, today=today)
+    elif request.method == "POST" and review is not None:
+        review.refresh_from_db()  # Bound ModelForms can mutate even on failed validation.
 
     if request.headers.get("HX-Request") == "true":
-        response = _render_today_review_block(request, form=form, review=review, today=today)
-        if form.errors:
-            response.status_code = 400
-        return response
+        return _render_today_review_block(request, form=form, review=review, today=today)
 
     return render(
         request,
@@ -53,20 +59,13 @@ def review_history_view(request):
 
 @login_required
 def review_detail_view(request, review_date):
-    review = get_object_or_404(get_review_by_date(review_date))
+    review = get_object_or_404(get_review_by_date(iso_date(review_date)))
     return render(request, "reviews/review_detail.html", {"review": review})
 
 
 @login_required
 def weekly_reflection_view(request):
-    raw_date = request.GET.get("date")
-    reference_date = timezone.localdate()
-    if raw_date:
-        try:
-            reference_date = datetime.strptime(raw_date, "%Y-%m-%d").date()
-        except ValueError:
-            reference_date = timezone.localdate()
-
+    reference_date = report_date(request.GET.get("date"))
     reflection = get_weekly_reflection(reference_date=reference_date)
 
     if request.method == "POST":

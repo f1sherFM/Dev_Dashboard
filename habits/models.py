@@ -30,7 +30,7 @@ class Habit(models.Model):
         return self.name
 
     def clean(self):
-        if self.target_count < 1:
+        if isinstance(self.target_count, int) and self.target_count < 1:
             raise ValidationError({"target_count": "Target count must be at least 1."})
 
         if not self._state.adding:

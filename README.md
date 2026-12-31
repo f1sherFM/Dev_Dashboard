@@ -38,21 +38,22 @@ The current release includes:
 - project snapshot tracking
 - dashboard homepage aggregation
 - weekly summary page as a cross-domain read layer
+- NANDE health/readiness and authenticated service summaries on the homepage
 - selective HTMX enhancements for high-frequency daily actions
 
 Still out of scope:
 
 - charts and analytics
-- streak engine
+- advanced streak analytics
 - AI summaries
 - reminders and notifications
-- integrations
+- third-party integrations
 - calendar sync
-- GitHub or ecosystem links beyond simple URLs
+- writing data back to other ecosystem services
 
 ## Tech Stack
 
-- Python 3.14
+- Python 3.12 (Docker) and 3.14 (both covered by CI)
 - Django 5.2
 - Django Templates
 - HTMX
@@ -294,8 +295,9 @@ Copy-Item .env.example .env
 Update `.env` if needed:
 
 ```env
+DJANGO_ENV=development
 DEBUG=True
-SECRET_KEY=change-me
+SECRET_KEY=
 ALLOWED_HOSTS=127.0.0.1,localhost,testserver
 TIME_ZONE=Asia/Yekaterinburg
 DATABASE_URL=
@@ -346,7 +348,10 @@ The admin-record repair migrations preserve existing valid slugs and assign
 usable slugs to old blank or invalid ones. A completed legacy goal whose
 completion date was never recorded remains unknown, rather than receiving an
 invented historical timestamp. Review such records manually; new status
-transitions through admin track their completion date.
+transitions through admin track their completion date. Legacy records whose slug is
+literally `create` retain their IDs and edit/log URLs; their detail links use
+`detail/create/` within the corresponding module instead of shadowing its
+create form. Newly allocated slugs avoid the reserved segment.
 
 ### 6. Start the development server
 
@@ -359,19 +364,45 @@ Open:
 - `http://127.0.0.1:8000/`
 - `http://127.0.0.1:8000/admin/`
 
+## Container / production
+
+The default mode is `DJANGO_ENV=production`: set a generated unique
+`SECRET_KEY` (50+ characters), explicit `ALLOWED_HOSTS` and `DEBUG=False`.
+For a local checkout use the example development env; for a disposable test
+process use `DJANGO_ENV=test`. Never deploy a development .env. With multiple
+active accounts set the owner explicitly as described above. Configure the
+database before rollout and back it up before migrations; entrypoint migrates
+and collects static files. Gunicorn and the loopback liveness probe share
+`PORT` (1–65535; default 8000). Publish the same container port, e.g.
+`docker run --env-file <production-env> -e PORT=8765 -p 8765:8765 <image>`.
+Set TLS/proxy and secure cookie settings for your trusted reverse proxy;
+only the non-sensitive /healthz/ endpoint is exempt from SSL redirect for
+the internal health check.
+
 ## Running Tests
 
 Run the workflow-oriented test suite:
 
 ```powershell
-python manage.py test goals habits reviews projects_overview dashboard
+$env:DJANGO_ENV = "test"
+python manage.py test --noinput
 ```
 
 Run Django system checks:
 
 ```powershell
 python manage.py check
+python manage.py makemigrations --check --dry-run
 ```
+
+CI runs full discovery on SQLite and PostgreSQL 16, including core health and
+summary tests. External integrations are tested with stubbed responses, not
+deployed NANDE services. The container job checks actual HTTP readiness on
+both the default and an assigned port. The Chromium job uses the same pinned
+HTMX as the app and a disposable SQLite server; it submits forms twice,
+corrects validation errors, checks the focus queue and progress updates, and
+repeats habit logging with JavaScript disabled. Run `scripts/browser_smoke.py
+--help` for the local entry point (install the browser extras used in CI first).
 
 ## Screenshots
 
@@ -417,7 +448,7 @@ Possible future work after the MVP:
 
 - streak analytics
 - deeper dashboards
-- integrations
-- ecosystem linking
+- third-party integrations
+- new ecosystem workflows
 
 Those are postponed intentionally until the current core proves itself in real use.

@@ -1,3 +1,28 @@
+<div id="habit-log-block">
+<section class="card">
+    <h2>Progress</h2>
+    <div class="compact-list">
+        <div class="compact-list__item">
+            <div><strong>Current streak</strong></div>
+            <div class="dashboard-state"><span>{{ progress.current_streak }}</span></div>
+        </div>
+        <div class="compact-list__item">
+            <div><strong>Last completed date</strong></div>
+            <div class="dashboard-state">
+                {% if progress.last_completed_date %}
+                <span>{{ progress.last_completed_date }}</span>
+                {% else %}
+                <span>None</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="compact-list__item">
+            <div><strong>Completed in last 7 days</strong></div>
+            <div class="dashboard-state"><span>{{ progress.weekly_completion_count }}</span></div>
+        </div>
+    </div>
+</section>
+
 <section class="card form-card">
     <div class="actions dashboard-card__header">
         <h2>Log today</h2>
@@ -13,12 +38,14 @@
 
     <form
         method="post"
+        action="{% url 'habits:log-entry' habit.slug %}"
         class="inline-form"
         hx-post="{% url 'habits:log-entry' habit.slug %}"
         hx-target="#habit-log-block"
         hx-swap="outerHTML"
     >
         {% csrf_token %}
+        {{ form.non_field_errors }}
         <div class="inline-grid">
             <div class="form-row">
                 {{ form.date.label_tag }}
@@ -63,3 +90,4 @@
     </div>
     {% endif %}
 </section>
+</div>

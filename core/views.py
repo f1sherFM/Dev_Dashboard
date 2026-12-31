@@ -35,7 +35,7 @@ def build_ecosystem_summary():
     today = timezone.localdate()
     active_goals = Goal.objects.filter(status="active", is_archived=False)
     active_projects = ProjectSnapshot.objects.filter(is_active=True)
-    today_habit_entries = HabitEntry.objects.filter(date=today, value__gt=0)
+    today_habit_entries = HabitEntry.objects.filter(habit__is_active=True, date=today, value__gt=0)
     latest_projects = active_projects.order_by("-updated_at")[:3]
     latest_goals = active_goals.order_by("-updated_at")[:3]
     recent_items = [

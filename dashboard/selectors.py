@@ -10,15 +10,15 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from django.conf import settings
-from django.db.models import Avg
-from django.db.models import Prefetch
+from django.db.models import Avg, Count, F, Max, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from core.report_dates import FIRST_WEEK, LAST_WEEK
 from goals.models import Goal
-from habits.models import Habit, HabitEntry
-from habits.selectors import get_habit_progress
+from habits.models import Habit
+from habits.selectors import get_today_habits
 from projects_overview.models import ProjectSnapshot
 from reviews.models import DailyReview
 from reviews.selectors import get_weekly_reflection
@@ -352,11 +352,14 @@ def get_weekly_summary(reference_date=None):
     current_week_start, current_week_end = get_week_range(reference_date=timezone.localdate())
     weekly_reflection = get_weekly_reflection(reference_date=reference_date)
 
-    habits = list(Habit.objects.filter(is_active=True).order_by("name"))
-    for habit in habits:
-        weekly_count = habit.entries.filter(date__range=(week_start, week_end), value__gt=0).count()
-        habit.weekly_completion_count = weekly_count
-        habit.last_completed_date = get_habit_progress(habit, today=week_end)["last_completed_date"]
+    # Keep historical activity even after a habit is retired. An active habit
+    # without any entries remains visible with zero completions.
+    period = Q(entries__date__range=(week_start, week_end))
+    habits = list(Habit.objects.annotate(
+        weekly_completion_count=Count("entries", filter=period & Q(entries__value__gt=0)),
+        period_entries=Count("entries", filter=period),
+        last_completed_date=Max("entries__date", filter=period & Q(entries__value__gt=0)),
+    ).filter(Q(is_active=True) | Q(period_entries__gt=0)).order_by("name", "pk"))
 
     habits_with_no_completions = [habit for habit in habits if habit.weekly_completion_count == 0]
     habits_completed_multiple_times = [habit for habit in habits if habit.weekly_completion_count >= 2]
@@ -376,7 +379,8 @@ def get_weekly_summary(reference_date=None):
     goals_near_deadline = active_goals.filter(deadline__range=(week_start, week_end))
 
     active_projects = ProjectSnapshot.objects.filter(is_active=True).order_by("name")
-    stale_projects = active_projects.filter(last_updated__lt=week_start - timedelta(days=14))
+    stale_projects = (active_projects.filter(last_updated__lt=week_start - timedelta(days=14))
+                      if (week_start - date.min).days >= 14 else active_projects.none())
 
     if week_start < current_week_start:
         week_label = "past week"
@@ -393,8 +397,8 @@ def get_weekly_summary(reference_date=None):
         "current_week_end": current_week_end,
         "is_current_week": week_start == current_week_start,
         "week_label": week_label,
-        "previous_week_url": _build_week_link(week_start - timedelta(days=1)),
-        "next_week_url": _build_week_link(week_end + timedelta(days=1)),
+        "previous_week_url": _build_week_link(week_start - timedelta(days=1)) if week_start > FIRST_WEEK else None,
+        "next_week_url": _build_week_link(week_end + timedelta(days=1)) if week_start < LAST_WEEK else None,
         "current_week_url": reverse("dashboard:weekly"),
         "habits": habits,
         "habits_with_no_completions": habits_with_no_completions,
@@ -413,27 +417,18 @@ def get_weekly_summary(reference_date=None):
     }
 
 
-def get_dashboard_context(*, today=None, include_ecosystem=True):
-    today = today or timezone.localdate()
-
-    today_habits = Habit.objects.filter(is_active=True).prefetch_related(
-        Prefetch(
-            "entries", queryset=HabitEntry.objects.filter(date=today),
-            to_attr="today_entries",
-        )
+def get_daily_widgets(*, today):
+    today_habits = get_today_habits(today)
+    goals = Goal.objects.filter(status="active", is_archived=False).order_by(
+        F("deadline").asc(nulls_last=True), "-created_at", "pk",
     )
-    today_habits = list(today_habits)
-    for habit in today_habits:
-        habit.today_entries = [entry for entry in habit.today_entries if entry.date == today]
-        habit.progress = get_habit_progress(habit, today=today)
-    top_active_goals = Goal.objects.filter(
-        status="active",
-        is_archived=False,
-    ).order_by("deadline", "-created_at")[:5]
-    active_projects = ProjectSnapshot.objects.filter(is_active=True).order_by("name")[:5]
+    top_active_goals = goals[:5]
+    projects = ProjectSnapshot.objects.filter(is_active=True).order_by("name", "pk")
+    active_projects = projects[:5]
     todays_review = DailyReview.objects.filter(date=today).first()
     habits_needing_log = [habit for habit in today_habits if not habit.today_entries]
-    urgent_goals = [goal for goal in top_active_goals if goal.deadline][:3]
+    urgent_goal = goals.filter(deadline__isnull=False).first()
+    missing_step = projects.filter(next_step="").first()
     attention_items = []
 
     if habits_needing_log:
@@ -456,52 +451,44 @@ def get_dashboard_context(*, today=None, include_ecosystem=True):
             }
         )
 
-    if urgent_goals:
+    if urgent_goal:
         attention_items.append(
             {
                 "title": "Check goal deadlines",
-                "description": f"{urgent_goals[0].title} is the nearest active goal with a deadline.",
+                "description": f"{urgent_goal.title} is the nearest active goal with a deadline.",
                 "action_label": "View goals",
                 "action_url": reverse("goals:list"),
             }
         )
 
-    if active_projects and not active_projects[0].next_step:
+    if missing_step:
         attention_items.append(
             {
                 "title": "Set the next step",
-                "description": f"{active_projects[0].name} is active but missing a clear next step.",
+                "description": f"{missing_step.name} is active but missing a clear next step.",
                 "action_label": "Open projects",
                 "action_url": reverse("projects_overview:list"),
             }
         )
 
+    completed = sum(1 for habit in today_habits if habit.today_entries and habit.today_entries[0].value > 0)
     return {
-        "ecosystem_service_panel": get_ecosystem_service_panel(include_summaries=True) if include_ecosystem else None,
         "today": today,
         "today_habits": today_habits,
         "habits_needing_log": habits_needing_log,
         "today_habits_count": len(today_habits),
-        "completed_habits_count": sum(
-            1 for habit in today_habits if habit.today_entries and habit.today_entries[0].value > 0
-        ),
+        "completed_habits_count": completed,
         "todays_review": todays_review,
         "top_active_goals": top_active_goals,
         "active_projects": active_projects,
+        "active_project_count": projects.count(),
         "attention_items": attention_items,
-        "daily_completion_percent": (
-            round(
-                (
-                    sum(
-                        1
-                        for habit in today_habits
-                        if habit.today_entries and habit.today_entries[0].value > 0
-                    )
-                    / len(today_habits)
-                )
-                * 100
-            )
-            if today_habits
-            else 0
-        ),
+        "daily_completion_percent": round(100 * completed / len(today_habits)) if today_habits else 0,
+    }
+
+
+def get_dashboard_context(*, today=None, include_ecosystem=True):
+    return {
+        **get_daily_widgets(today=today or timezone.localdate()),
+        "ecosystem_service_panel": get_ecosystem_service_panel(include_summaries=True) if include_ecosystem else None,
     }
