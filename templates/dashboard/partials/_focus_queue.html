@@ -1,27 +1,15 @@
-<section id="focus-queue" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="focus-strip">
-    <div class="actions dashboard-card__header">
-        <div>
-            <p class="eyebrow">Focus queue</p>
-            <h2>What needs attention today</h2>
-        </div>
-        <a class="button button--ghost button--small" href="{% url 'dashboard:home' %}">Refresh</a>
-    </div>
+{% load i18n %}
+<section id="focus-queue" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="card dashboard-card focus-strip" aria-labelledby="queue-title" aria-live="polite">
+    <header class="actions dashboard-card__header">
+        <div><h2 id="queue-title">{% translate "Focus queue" %}</h2><p class="section-caption">{% translate "Your next actions, not another task list." %}</p></div><span class="status-chip">{% blocktranslate with count=attention_items|length %}{{ count }} open{% endblocktranslate %}</span>
+    </header>
     {% if attention_items %}
-    <ul class="attention-grid">
+    <ol class="attention-list">
         {% for item in attention_items %}
-        <li class="attention-card">
-            <strong>{{ item.title }}</strong>
-            <p>{{ item.description }}</p>
-            <div class="actions">
-                <a class="button button--small" href="{{ item.action_url }}">{{ item.action_label }}</a>
-            </div>
-        </li>
+        <li><span class="attention-index" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span><div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div><a class="button button--ghost button--small" href="{{ item.action_url }}">{{ item.action_label }} <span aria-hidden="true">→</span></a></li>
         {% endfor %}
-    </ul>
+    </ol>
     {% else %}
-    <div class="empty-state empty-state--compact">
-        <strong>Daily loop is in good shape.</strong>
-        <p>Habits are logged, the review is done, and there is nothing urgent on the dashboard right now.</p>
-    </div>
+    <div class="empty-state empty-state--compact"><strong>{% translate "No outstanding dashboard actions." %}</strong><p>{% translate "Review your goals or start a new habit whenever you are ready." %}</p></div>
     {% endif %}
 </section>

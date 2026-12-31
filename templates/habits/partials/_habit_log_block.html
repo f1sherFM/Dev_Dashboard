@@ -1,23 +1,24 @@
+{% load i18n dashboard_i18n %}
 <div id="habit-log-block">
 <section class="card">
-    <h2>Progress</h2>
+    <h2>{% translate "Progress" %}</h2>
     <div class="compact-list">
         <div class="compact-list__item">
-            <div><strong>Current streak</strong></div>
+            <div><strong>{% translate "Current streak" %}</strong></div>
             <div class="dashboard-state"><span>{{ progress.current_streak }}</span></div>
         </div>
         <div class="compact-list__item">
-            <div><strong>Last completed date</strong></div>
+            <div><strong>{% translate "Last completed date" %}</strong></div>
             <div class="dashboard-state">
                 {% if progress.last_completed_date %}
                 <span>{{ progress.last_completed_date }}</span>
                 {% else %}
-                <span>None</span>
+                <span>{% translate "None" %}</span>
                 {% endif %}
             </div>
         </div>
         <div class="compact-list__item">
-            <div><strong>Completed in last 7 days</strong></div>
+            <div><strong>{% translate "Completed in last 7 days" %}</strong></div>
             <div class="dashboard-state"><span>{{ progress.weekly_completion_count }}</span></div>
         </div>
     </div>
@@ -25,15 +26,19 @@
 
 <section class="card form-card">
     <div class="actions dashboard-card__header">
-        <h2>Log today</h2>
-        <a href="{% url 'habits:log-entry' habit.slug %}">Open full form</a>
+        <h2>{% if todays_entry %}{% translate "Edit today’s entry" %}{% else %}{% translate "Log today" %}{% endif %}</h2>
+        <a href="{% url 'habits:log-entry' habit.slug %}">{% translate "Open full form" %}</a>
     </div>
 
     {% if todays_entry %}
-    <p><span class="status-chip status-chip--success">Logged today</span></p>
-    <p class="muted">Current value: {{ todays_entry.value }}{% if todays_entry.note %} | {{ todays_entry.note }}{% endif %}</p>
+    <p>
+        {% if todays_entry.value >= habit.target_count and todays_entry.value > 0 %}<span class="status-chip status-chip--success">{% translate "Target reached · Logged today" %}</span>
+        {% elif todays_entry.value > 0 %}<span class="status-chip status-chip--warning">{% translate "Partial · Logged today" %}</span>
+        {% else %}<span class="status-chip">{% translate "Logged today · No positive progress" %}</span>{% endif %}
+    </p>
+    <p class="muted">{% translate "Current value:" %} {{ todays_entry.value }} / {{ habit.target_count }} {{ habit.unit|display_unit }}{% if todays_entry.note %} | {{ todays_entry.note }}{% endif %}</p>
     {% else %}
-    <p><span class="status-chip">Not logged yet</span></p>
+    <p><span class="status-chip">{% translate "Not logged yet" %}</span></p>
     {% endif %}
 
     <form
@@ -43,8 +48,10 @@
         hx-post="{% url 'habits:log-entry' habit.slug %}"
         hx-target="#habit-log-block"
         hx-swap="outerHTML"
+        hx-disabled-elt="find button"
     >
         {% csrf_token %}
+        {% if form.errors %}<div class="form-alert" role="alert">{% translate "Check the marked fields. Your changes are still here." %}</div>{% endif %}
         {{ form.non_field_errors }}
         <div class="inline-grid">
             <div class="form-row">
@@ -64,13 +71,14 @@
             {{ form.note.errors }}
         </div>
         <div class="actions">
-            <button class="button" type="submit">Save entry</button>
+            <button id="save-habit-entry" class="button" type="submit">{% translate "Save entry" %}</button>
+            <a class="button button--ghost" href="{% url 'dashboard:home' %}#dashboard-today-habits">{% translate "Back to today" %}</a>
         </div>
     </form>
 </section>
 
 <section class="card">
-    <h2>Recent entries</h2>
+    <h2>{% translate "Recent entries" %}</h2>
     {% if recent_entries %}
     <ul class="compact-list">
         {% for entry in recent_entries %}
@@ -85,8 +93,8 @@
     </ul>
     {% else %}
     <div class="empty-state empty-state--compact">
-        <strong>No entries yet.</strong>
-        <p>Save the first entry to start tracking this habit.</p>
+        <strong>{% translate "No entries yet." %}</strong>
+        <p>{% translate "Save the first entry to start tracking this habit." %}</p>
     </div>
     {% endif %}
 </section>

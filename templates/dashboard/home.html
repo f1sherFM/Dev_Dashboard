@@ -1,45 +1,33 @@
 {% extends "base.html" %}
-
-{% block title %}Home | Dev Dashboard{% endblock %}
-
+{% load i18n %}
+{% block title %}{% translate "Today | Dev Dashboard" %}{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-<section class="home-command">
-    <div class="command-panel">
-        <div class="command-panel__header">
-            <p class="eyebrow">Today</p>
-            <span class="status-chip {% if todays_review %}status-chip--success{% endif %}">{% if todays_review %}Review complete{% else %}Review open{% endif %}</span>
-        </div>
-        <h1>{{ today|date:"l, M j" }}</h1>
-        <p class="lead">A modern daily command center for execution, reflection, and project direction.</p>
-        <div class="command-actions">
-            <a class="button" href="{% url 'reviews:today' %}">{% if todays_review %}Update review{% else %}Write review{% endif %}</a>
-            <a class="button button--secondary" href="{% url 'habits:list' %}">Open habits</a>
-            <a class="button button--ghost" href="{% url 'dashboard:weekly' %}">Weekly summary</a>
-        </div>
-    </div>
-
+<section class="page-header today-heading" aria-labelledby="today-title">
+    <div><p class="eyebrow">{% translate "Daily workspace" %}</p><h1 id="today-title">{% blocktranslate with day=today|date:_("M j") %}Today, {{ day }}{% endblocktranslate %}</h1><p class="lead">{% blocktranslate with day=today|date:"l, Y" %}{{ day }} · Keep the next step visible.{% endblocktranslate %}</p></div>
+    <a class="button button--ghost" href="{% url 'dashboard:weekly' %}">{% translate "Weekly summary" %} <span aria-hidden="true">→</span></a>
+</section>
 {% include "dashboard/partials/_daily_progress.html" %}
-</section>
-
-{% include "dashboard/partials/_ecosystem_services.html" %}
-
-{% include "dashboard/partials/_focus_queue.html" %}
-
-<section class="dashboard-grid home-grid">
-    {% include "dashboard/partials/_today_habits.html" %}
-    {% include "dashboard/partials/_review_state.html" %}
-    {% include "dashboard/partials/_active_goals.html" %}
-    {% include "dashboard/partials/_active_projects.html" %}
-</section>
-{% else %}
-<section class="public-hero">
-    <p class="eyebrow">NANDE Home</p>
-    <h1>Your personal operating system for goals, habits, reviews, and projects.</h1>
-    <p class="lead">Log in to open a modern daily command center and keep your current work visible in one place.</p>
-    <div class="command-actions">
-        <a class="button" href="{% url 'accounts:login' %}">Login</a>
+<div class="workspace-grid">
+    <div class="workspace-primary">
+        {% include "dashboard/partials/_today_habits.html" %}
+        {% include "dashboard/partials/_focus_queue.html" %}
     </div>
+    <div class="workspace-secondary">
+        {% include "dashboard/partials/_review_state.html" %}
+        {% include "dashboard/partials/_active_goals.html" %}
+        {% include "dashboard/partials/_active_projects.html" %}
+    </div>
+</div>
+{% include "dashboard/partials/_ecosystem_services.html" %}
+{% else %}
+<section class="public-intro">
+    <div><p class="eyebrow">{% translate "NANDE • Personal workspace" %}</p><h1>{% translate "Make today count." %}</h1><p class="lead">{% translate "One workspace for your goals, daily habits, reflections and projects." %}</p><a class="button" href="{% url 'accounts:login' %}">{% translate "Sign in to your workspace" %} <span aria-hidden="true">→</span></a></div>
+    <div class="public-guide"><h2>{% translate "One loop, every day" %}</h2><ol>
+        <li><span>01</span><div><strong>{% translate "Set direction" %}</strong><p>{% translate "Keep meaningful goals in view." %}</p></div></li>
+        <li><span>02</span><div><strong>{% translate "Do the work" %}</strong><p>{% translate "Track small habits and active projects." %}</p></div></li>
+        <li><span>03</span><div><strong>{% translate "Reflect and reset" %}</strong><p>{% translate "Capture lessons and your next step." %}</p></div></li>
+    </ol></div>
 </section>
 {% include "dashboard/partials/_ecosystem_services.html" %}
 {% endif %}

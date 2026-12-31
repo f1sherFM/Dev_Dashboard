@@ -1,25 +1,22 @@
+{% load i18n %}
 <section class="card dashboard-card">
     <div class="actions dashboard-card__header">
-        <h2>Review</h2>
-        <a href="{% url 'reviews:today' %}">{% if todays_review %}Update review{% else %}Open review{% endif %}</a>
+        <h2>{% translate "Review" %}</h2>
+        <span class="status-chip {% if todays_review %}status-chip--success{% endif %}">{% if todays_review %}{% translate "Saved" %}{% else %}{% translate "Open" %}{% endif %}</span>
     </div>
 
     {% if todays_review %}
-    <p><span class="status-chip status-chip--success">Complete</span></p>
     <p class="goal-meta">
-        Mood: {{ todays_review.get_mood_display }} |
-        Energy: {{ todays_review.energy_level }}/10 |
-        Focus: {{ todays_review.focus_score }}/10
+        {% blocktranslate with mood=todays_review.get_mood_display energy=todays_review.energy_level focus=todays_review.focus_score %}Mood: {{ mood }} | Energy: {{ energy }}/10 | Focus: {{ focus }}/10{% endblocktranslate %}
     </p>
-    <p>{{ todays_review.tomorrow_plan|default:todays_review.wins|truncatechars:180 }}</p>
+    {% if todays_review.tomorrow_plan %}<p><strong>{% translate "Next step" %}</strong><br>{{ todays_review.tomorrow_plan|truncatechars:180 }}</p>{% elif todays_review.wins %}<p><strong>{% translate "Wins" %}</strong><br>{{ todays_review.wins|truncatechars:180 }}</p>{% endif %}
     <div class="actions">
-        <a class="button" href="{% url 'reviews:today' %}">Refine review</a>
+        <a class="button" href="{% url 'reviews:today' %}">{% translate "Refine review" %}</a>
     </div>
     {% else %}
-    <p><span class="status-chip">Open</span></p>
-    <p class="goal-meta">Capture wins, problems, lessons, and tomorrow's plan before the day ends.</p>
+    <p class="goal-meta">{% translate "Capture wins, problems, lessons, and tomorrow's plan before the day ends." %}</p>
     <div class="actions">
-        <a class="button" href="{% url 'reviews:today' %}">Write review</a>
+        <a class="button" href="{% url 'reviews:today' %}">{% translate "Write review" %}</a>
     </div>
     {% endif %}
 </section>

@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 from django.utils import timezone
+from django.utils.translation import override
 
 from core.report_dates import FIRST_WEEK, LAST_WEEK
 from core.views import build_ecosystem_summary
@@ -40,10 +41,22 @@ class ReportingTests(TestCase):
             ProjectSnapshot.objects.create(name=str(i), slug=str(i), next_step="Known")
         Goal.objects.create(title="Dated", slug="due", status="active", deadline=self.today)
         ProjectSnapshot.objects.create(name="Z-later", slug="later", next_step="")
-        context = get_daily_widgets(today=self.today)
-        messages = [item["description"] for item in context["attention_items"]]
-        self.assertIn("Dated is the nearest active goal with a deadline.", messages)
-        self.assertIn("Z-later is active but missing a clear next step.", messages)
+        cases = {
+            "en": (
+                "Dated is the nearest active goal with a deadline.",
+                "Z-later is active but missing a clear next step.",
+            ),
+            "ru": (
+                "Ближайшая по сроку активная цель — «Dated».",
+                "Проект «Z-later» активен, но следующий шаг не задан.",
+            ),
+        }
+        for language, expected in cases.items():
+            with self.subTest(language=language), override(language):
+                context = get_daily_widgets(today=self.today)
+                messages = [item["description"] for item in context["attention_items"]]
+                self.assertIn(expected[0], messages)
+                self.assertIn(expected[1], messages)
 
     def test_summary_does_not_count_an_inactive_habit_as_logged(self):
         habit = self.habit("read")

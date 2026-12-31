@@ -1,11 +1,12 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class HabitFrequency(models.TextChoices):
-    DAILY = "daily", "Daily"
-    WEEKLY = "weekly", "Weekly"
-    FLEXIBLE = "flexible", "Flexible"
+    DAILY = "daily", _("Daily")
+    WEEKLY = "weekly", _("Weekly")
+    FLEXIBLE = "flexible", _("Flexible")
 
 
 class Habit(models.Model):
@@ -31,12 +32,12 @@ class Habit(models.Model):
 
     def clean(self):
         if isinstance(self.target_count, int) and self.target_count < 1:
-            raise ValidationError({"target_count": "Target count must be at least 1."})
+            raise ValidationError({"target_count": _("Target count must be at least 1.")})
 
         if not self._state.adding:
             original = Habit.objects.filter(pk=self.pk).values_list("slug", flat=True).first()
             if original and original != self.slug:
-                raise ValidationError({"slug": "Slug cannot be changed after creation."})
+                raise ValidationError({"slug": _("Slug cannot be changed after creation.")})
 
 
 class HabitEntry(models.Model):

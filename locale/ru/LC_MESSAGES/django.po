@@ -1,0 +1,1367 @@
+# Russian user-interface translations for Dev Dashboard. English is the source.
+msgid ""
+msgstr "Project-Id-Version: NANDE Dev Dashboard 2.0\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "%(completed)s of %(total)s habits with positive entries"
+msgstr "Выполнены хотя бы частично: %(completed)s из %(total)s"
+
+msgid "%(count)s open"
+msgstr "Открыто: %(count)s"
+
+msgid "%(day)s · Keep the next step visible."
+msgstr "%(day)s · Держите следующий шаг в поле зрения."
+
+msgid "%(frequency)s · %(target)s %(unit)s target"
+msgstr "%(frequency)s · Цель: %(target)s %(unit)s"
+
+msgid "%(name)s is active but missing a clear next step."
+msgstr "Проект «%(name)s» активен, но следующий шаг не задан."
+
+msgid "%(name)s shortcuts"
+msgstr "Быстрые ссылки: %(name)s"
+
+msgid "%(priority)s priority"
+msgstr "Приоритет: %(priority)s"
+
+msgid "%(priority)s priority goal"
+msgstr "Цель · Приоритет: %(priority)s"
+
+msgid "%(start)s to %(end)s"
+msgstr "С %(start)s по %(end)s"
+
+msgid "%(status)s in %(project)s"
+msgstr "%(status)s · Проект «%(project)s»"
+
+msgid "%(title)s is the nearest active goal with a deadline."
+msgstr "Ближайшая по сроку активная цель — «%(title)s»."
+
+msgid "(inactive)"
+msgstr "(неактивна)"
+
+msgid "01 · Check in"
+msgstr "01 · Самочувствие"
+
+msgid "02 · Reflect"
+msgstr "02 · Осмысление дня"
+
+msgid "03 · Plan tomorrow"
+msgstr "03 · План на завтра"
+
+msgid "A chronological record of daily energy, focus, wins, lessons, and plans."
+msgstr "Хронология ежедневных оценок энергии и концентрации, успехов, уроков и планов."
+
+msgid "API docs"
+msgstr "Документация API"
+
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+msgid "Active"
+msgstr "Активно"
+
+msgid "Active goals"
+msgstr "Активные цели"
+
+msgid "Active habits"
+msgstr "Активные привычки"
+
+msgid "Active project"
+msgstr "Активный проект"
+
+msgid "Active projects"
+msgstr "Активные проекты"
+
+msgid "Active,Inactive"
+msgstr "Активно,Неактивно"
+
+msgid "Activity in selected week · Positive habit entries / all logged entries"
+msgstr "Активность за выбранную неделю · Положительные результаты / все записи"
+
+msgid "Add a project snapshot to make active work visible from Home."
+msgstr "Добавьте проект, чтобы видеть текущую работу на главной странице."
+
+msgid "Add one meaningful goal so Home can keep it visible."
+msgstr "Добавьте важную цель, чтобы она была видна на главной странице."
+
+msgid "All"
+msgstr "Все"
+
+msgid "All goals"
+msgstr "Все цели"
+
+msgid "All habits"
+msgstr "Все привычки"
+
+msgid "All projects"
+msgstr "Все проекты"
+
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+msgid "Archived"
+msgstr "В архиве"
+
+msgid "Archived,Visible"
+msgstr "В архиве,Видимо"
+
+msgid "Authorization required"
+msgstr "Требуется авторизация"
+
+msgid "Avatar URL:"
+msgstr "Ссылка на аватар:"
+
+msgid "Average overall: %(overall)s | Average energy: %(energy)s | Average focus: %(focus)s"
+msgstr "Средняя оценка дня: %(overall)s | Средняя энергия: %(energy)s | Средняя концентрация: %(focus)s"
+
+msgid "Back home"
+msgstr "На главную"
+
+msgid "Back to current week"
+msgstr "К текущей неделе"
+
+msgid "Back to goals"
+msgstr "К целям"
+
+msgid "Back to habits"
+msgstr "К привычкам"
+
+msgid "Back to history"
+msgstr "К истории"
+
+msgid "Back to login"
+msgstr "К входу"
+
+msgid "Back to projects"
+msgstr "К проектам"
+
+msgid "Back to today"
+msgstr "К сегодняшнему дню"
+
+msgid "Back to weekly summary"
+msgstr "К обзору недели"
+
+msgid "Bad"
+msgstr "Плохое"
+
+msgid "Base"
+msgstr "База"
+
+msgid "Bio"
+msgstr "О себе"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Capture lessons and your next step."
+msgstr "Запишите уроки и следующий шаг."
+
+msgid "Capture status, current focus, and the next concrete step."
+msgstr "Зафиксируйте состояние, текущий фокус и следующий конкретный шаг."
+
+msgid "Capture wins, problems, lessons, and tomorrow's plan before the day ends."
+msgstr "До конца дня запишите успехи, трудности, уроки и план на завтра."
+
+msgid "Career"
+msgstr "Карьера"
+
+msgid "Check goal deadlines"
+msgstr "Проверить сроки целей"
+
+msgid "Check the marked fields. Your changes are still here."
+msgstr "Проверьте выделенные поля. Введённые данные сохранены в форме."
+
+msgid "Check the request and try again."
+msgstr "Проверьте запрос и повторите попытку."
+
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+msgid "Command center"
+msgstr "Центр управления"
+
+msgid "Comments"
+msgstr "Комментарии"
+
+msgid "Completed"
+msgstr "Выполнено"
+
+msgid "Completed at:"
+msgstr "Выполнено:"
+
+msgid "Completed in last 7 days"
+msgstr "Выполнений за последние 7 дней"
+
+msgid "Completed this week:"
+msgstr "Выполнено за эту неделю:"
+
+msgid "Completed:"
+msgstr "Выполнено:"
+
+msgid "Connected workspace"
+msgstr "Связанное рабочее пространство"
+
+msgid "Create Goal"
+msgstr "Создать цель"
+
+msgid "Create Habit"
+msgstr "Создать привычку"
+
+msgid "Create Project"
+msgstr "Создать проект"
+
+msgid "Create first goal"
+msgstr "Создать первую цель"
+
+msgid "Create first habit"
+msgstr "Создать первую привычку"
+
+msgid "Create first project"
+msgstr "Создать первый проект"
+
+msgid "Create goal"
+msgstr "Создать цель"
+
+msgid "Create habit"
+msgstr "Создать привычку"
+
+msgid "Create one active goal to give the daily dashboard a meaningful direction."
+msgstr "Добавьте активную цель, чтобы ежедневная панель помогала двигаться в нужном направлении."
+
+msgid "Create one lightweight habit and start logging from Home."
+msgstr "Создайте простую привычку и отмечайте результаты на главной странице."
+
+msgid "Create project"
+msgstr "Создать проект"
+
+msgid "Current"
+msgstr "Текущий"
+
+msgid "Current active habits and habits with entries in this week. Completions and last-done dates are for the selected week only."
+msgstr "Активные сейчас привычки и привычки с записями за эту неделю. Выполнения и даты последнего выполнения относятся только к выбранной неделе."
+
+msgid "Current focus"
+msgstr "Текущий фокус"
+
+msgid "Current focus:"
+msgstr "Текущий фокус:"
+
+msgid "Current goals due during selected week:"
+msgstr "Активные цели со сроком в выбранную неделю:"
+
+msgid "Current goals due this week"
+msgstr "Активные цели со сроком на этой неделе"
+
+msgid "Current projects"
+msgstr "Текущие проекты"
+
+msgid "Current projects stale at week start"
+msgstr "Проекты без обновлений к началу недели"
+
+msgid "Current snapshot"
+msgstr "Текущее состояние"
+
+msgid "Current streak"
+msgstr "Текущая серия"
+
+msgid "Current value:"
+msgstr "Текущее значение:"
+
+msgid "Current week"
+msgstr "Текущая неделя"
+
+msgid "Currently active goals:"
+msgstr "Активных целей сейчас:"
+
+msgid "Daily"
+msgstr "Ежедневно"
+
+msgid "Daily execution, goals, habits, reviews, and project direction."
+msgstr "Ежедневные действия, цели, привычки, итоги и задачи проектов."
+
+msgid "Daily loop"
+msgstr "Ежедневные привычки"
+
+msgid "Daily progress"
+msgstr "Прогресс за день"
+
+msgid "Daily review"
+msgstr "Итоги дня"
+
+msgid "Daily rhythm"
+msgstr "Ритм недели"
+
+msgid "Daily targets met"
+msgstr "Дневные нормы выполнены"
+
+msgid "Daily workspace"
+msgstr "Ежедневный план"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Dates:"
+msgstr "Даты:"
+
+msgid "Days reviewed"
+msgstr "Дней с итогами"
+
+msgid "Deadline"
+msgstr "Срок"
+
+msgid "Deadline:"
+msgstr "Срок:"
+
+msgid "Degraded"
+msgstr "Работает с перебоями"
+
+msgid "Demo URL"
+msgstr "Ссылка на демонстрацию"
+
+msgid "Demo:"
+msgstr "Демонстрация:"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Dev Dashboard"
+msgstr "Панель разработчика"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "Do the work"
+msgstr "Действуйте"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Due %(day)s"
+msgstr "Срок: %(day)s"
+
+msgid "Due today"
+msgstr "Срок сегодня"
+
+msgid "During this week"
+msgstr "За эту неделю"
+
+msgid "Ecosystem status"
+msgstr "Состояние экосистемы"
+
+msgid "Edit Goal"
+msgstr "Изменить цель"
+
+msgid "Edit Habit"
+msgstr "Изменить привычку"
+
+msgid "Edit Project"
+msgstr "Изменить проект"
+
+msgid "Edit entry"
+msgstr "Изменить запись"
+
+msgid "Edit entry for %(name)s"
+msgstr "Изменить запись: %(name)s"
+
+msgid "Edit goal"
+msgstr "Изменить цель"
+
+msgid "Edit habit"
+msgstr "Изменить привычку"
+
+msgid "Edit project"
+msgstr "Изменить проект"
+
+msgid "Edit review"
+msgstr "Изменить итоги"
+
+msgid "Edit today’s entry"
+msgstr "Изменить сегодняшнюю запись"
+
+msgid "Edit weekly reflection"
+msgstr "Изменить итоги недели"
+
+msgid "Editing a different day."
+msgstr "Вы редактируете другой день."
+
+msgid "Email"
+msgstr "Электронная почта"
+
+msgid "Energy %(score)s/10"
+msgstr "Энергия: %(score)s/10"
+
+msgid "Energy level"
+msgstr "Уровень энергии"
+
+msgid "Enter amount"
+msgstr "Ввести результат"
+
+msgid "Enter amount for %(name)s"
+msgstr "Ввести результат: %(name)s"
+
+msgid "Every listed habit was completed at least once this week."
+msgstr "Все перечисленные привычки выполнены хотя бы раз за неделю."
+
+msgid "Execution layer"
+msgstr "Управление задачами"
+
+msgid "Expected a date in YYYY-MM-DD format."
+msgstr "Ожидается дата в формате ГГГГ-ММ-ДД."
+
+msgid "Favorites"
+msgstr "Избранное"
+
+msgid "Filter goals"
+msgstr "Фильтр целей"
+
+msgid "Filter habits"
+msgstr "Фильтр привычек"
+
+msgid "Filter projects"
+msgstr "Фильтр проектов"
+
+msgid "Finish today's review"
+msgstr "Подвести итоги сегодняшнего дня"
+
+msgid "Flexible"
+msgstr "Гибкий график"
+
+msgid "Focus %(score)s/10"
+msgstr "Концентрация: %(score)s/10"
+
+msgid "Focus queue"
+msgstr "Следующие действия"
+
+msgid "Focus score"
+msgstr "Оценка концентрации"
+
+msgid "Focus:"
+msgstr "Фокус:"
+
+msgid "Frequency"
+msgstr "Периодичность"
+
+msgid "Go to habits"
+msgstr "К привычкам"
+
+msgid "Goal"
+msgstr "Цель"
+
+msgid "Goals"
+msgstr "Цели"
+
+msgid "Goals completed"
+msgstr "Целей выполнено"
+
+msgid "Goals | Dev Dashboard"
+msgstr "Цели | Панель разработчика"
+
+msgid "Good"
+msgstr "Хорошее"
+
+msgid "Great"
+msgstr "Отличное"
+
+msgid "H:i, M j"
+msgstr "H:i, j E"
+
+msgid "HTTP error"
+msgstr "Ошибка HTTP"
+
+msgid "Habit"
+msgstr "Привычка"
+
+msgid "Habit completions"
+msgstr "Выполнений привычек"
+
+msgid "Habit entries"
+msgstr "Записи привычек"
+
+msgid "Habit progress"
+msgstr "Прогресс привычек"
+
+msgid "Habits"
+msgstr "Привычки"
+
+msgid "Habits logged today"
+msgstr "Привычки с положительным результатом сегодня"
+
+msgid "Habits with positive entries"
+msgstr "Привычки с положительными результатами"
+
+msgid "Habits | Dev Dashboard"
+msgstr "Привычки | Панель разработчика"
+
+msgid "Health"
+msgstr "Здоровье"
+
+msgid "Health checked %(checked)s. Service access is independent."
+msgstr "Состояние проверено %(checked)s. Доступ к сервисам независимый."
+
+msgid "High"
+msgstr "Высокий"
+
+msgid "High priority"
+msgstr "Высокий приоритет"
+
+msgid "History"
+msgstr "История"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Hub"
+msgstr "Тематическая заметка"
+
+msgid "Hub notes"
+msgstr "Тематические заметки"
+
+msgid "Hubs"
+msgstr "Темы"
+
+msgid "If the week felt busy or unclear, opening today's review is the simplest way to restart the reflection loop."
+msgstr "Если неделя была напряжённой или неясной, начните снова с подведения итогов сегодняшнего дня."
+
+msgid "In progress"
+msgstr "В работе"
+
+msgid "Inactive"
+msgstr "Неактивно"
+
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+msgid "Invalid or unavailable response"
+msgstr "Некорректный или недоступный ответ"
+
+msgid "Invalid request"
+msgstr "Некорректный запрос"
+
+msgid "Invalid response"
+msgstr "Некорректный ответ"
+
+msgid "Joined"
+msgstr "Дата регистрации"
+
+msgid "Keep goals clear enough that the dashboard can tell you what matters next."
+msgstr "Формулируйте цели понятно, чтобы панель могла выделить важное."
+
+msgid "Keep meaningful goals in view."
+msgstr "Держите важные цели в поле зрения."
+
+msgid "Keep the few outcomes that matter visible and easy to revisit."
+msgstr "Держите важные результаты в поле зрения и легко возвращайтесь к ним."
+
+msgid "Keep the review structured: what worked, what got in the way, what you learned, and what should matter next week."
+msgstr "Подведите итоги по порядку: что удалось, что мешало, какие уроки вы извлекли и что важно на следующей неделе."
+
+msgid "Knowledge"
+msgstr "Знания"
+
+msgid "Last completed date"
+msgstr "Дата последнего выполнения"
+
+msgid "Last done %(day)s"
+msgstr "Последнее выполнение: %(day)s"
+
+msgid "Last done this week: %(day)s"
+msgstr "Последнее выполнение за неделю: %(day)s"
+
+msgid "Last updated"
+msgstr "Последнее обновление"
+
+msgid "Last updated:"
+msgstr "Последнее обновление:"
+
+msgid "Latest:"
+msgstr "Последняя запись:"
+
+msgid "Learning"
+msgstr "Обучение"
+
+msgid "Lessons"
+msgstr "Уроки"
+
+msgid "Lightweight snapshots for focus, next steps, and visible momentum."
+msgstr "Краткие карточки проектов: фокус, следующие шаги и заметный прогресс."
+
+msgid "Live: %(state)s"
+msgstr "Доступность: %(state)s"
+
+msgid "Loaded"
+msgstr "Загружено"
+
+msgid "Log Entry | Dev Dashboard"
+msgstr "Запись результата | Панель разработчика"
+
+msgid "Log entry for %(name)s"
+msgstr "Записать результат: %(name)s"
+
+msgid "Log target"
+msgstr "Отметить выполнение"
+
+msgid "Log target for %(name)s"
+msgstr "Отметить выполнение: %(name)s"
+
+msgid "Log today"
+msgstr "Записать за сегодня"
+
+msgid "Log today's habits"
+msgstr "Записать сегодняшние привычки"
+
+msgid "Log your target in one step, or edit the actual amount."
+msgstr "Отметьте выполнение одним нажатием или введите фактический результат."
+
+msgid "Logged today · No positive progress"
+msgstr "Записано сегодня · Без положительного результата"
+
+msgid "Logged · no positive progress"
+msgstr "Записано · Без положительного результата"
+
+msgid "Login"
+msgstr "Войти"
+
+msgid "Login | Dev Dashboard"
+msgstr "Вход | Панель разработчика"
+
+msgid "Logout"
+msgstr "Выйти"
+
+msgid "Long-lived reference materials, notes, favorites, and profiles."
+msgstr "Справочные материалы, заметки, избранное и профили."
+
+msgid "Low"
+msgstr "Низкий"
+
+msgid "M j"
+msgstr "j E"
+
+msgid "M j, Y"
+msgstr "j E Y"
+
+msgid "Make it small, measurable, and easy to log from Home."
+msgstr "Сделайте привычку простой, измеримой и удобной для ежедневных записей."
+
+msgid "Make today count."
+msgstr "Проведите день с пользой."
+
+msgid "Manage habits"
+msgstr "Управлять привычками"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "Mood"
+msgstr "Настроение"
+
+msgid "Mood: %(mood)s | Energy: %(energy)s/10 | Focus: %(focus)s/10"
+msgstr "Настроение: %(mood)s | Энергия: %(energy)s/10 | Концентрация: %(focus)s/10"
+
+msgid "NANDE Home"
+msgstr "NANDE · Главная"
+
+msgid "NANDE Home navigation"
+msgstr "Навигация NANDE · Главная"
+
+msgid "NANDE ecosystem apps"
+msgstr "Приложения экосистемы NANDE"
+
+msgid "NANDE • Personal workspace"
+msgstr "NANDE · Личное пространство"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "Next step"
+msgstr "Следующий шаг"
+
+msgid "Next step:"
+msgstr "Следующий шаг:"
+
+msgid "Next week focus"
+msgstr "Фокус следующей недели"
+
+msgid "Next week →"
+msgstr "Следующая неделя →"
+
+msgid "Next:"
+msgstr "Далее:"
+
+msgid "No active goals yet."
+msgstr "Пока нет активных целей."
+
+msgid "No active habits"
+msgstr "Нет активных привычек"
+
+msgid "No active habits yet."
+msgstr "Пока нет активных привычек."
+
+msgid "No active projects to summarize."
+msgstr "Нет активных проектов для обзора."
+
+msgid "No active projects yet."
+msgstr "Пока нет активных проектов."
+
+msgid "No bio yet."
+msgstr "Информация о себе пока не добавлена."
+
+msgid "No complete reporting week contains this date."
+msgstr "Для этой даты нет полной отчётной недели."
+
+msgid "No completions this week:"
+msgstr "Не выполнены ни разу за неделю:"
+
+msgid "No current active project has a recorded update more than 14 days before this week."
+msgstr "Нет активных проектов, у которых последнее обновление было более чем за 14 дней до этой недели."
+
+msgid "No description yet."
+msgstr "Описание пока не добавлено."
+
+msgid "No entries yet."
+msgstr "Пока нет записей."
+
+msgid "No focus set."
+msgstr "Фокус не задан."
+
+msgid "No goals were completed this week."
+msgstr "За эту неделю ни одна цель не выполнена."
+
+msgid "No goals yet."
+msgstr "Пока нет целей."
+
+msgid "No habit entries"
+msgstr "Нет записей привычек"
+
+msgid "No habits to summarize."
+msgstr "Нет привычек для обзора."
+
+msgid "No habits yet."
+msgstr "Пока нет привычек."
+
+msgid "No lessons captured yet."
+msgstr "Уроки пока не записаны."
+
+msgid "No matching results."
+msgstr "Ничего не найдено."
+
+msgid "No next step set."
+msgstr "Следующий шаг не задан."
+
+msgid "No next-week focus captured yet."
+msgstr "Фокус следующей недели пока не задан."
+
+msgid "No notes."
+msgstr "Нет записей."
+
+msgid "No outstanding dashboard actions."
+msgstr "Нет незавершённых действий."
+
+msgid "No plan yet."
+msgstr "Плана пока нет."
+
+msgid "No problems captured yet."
+msgstr "Трудности пока не записаны."
+
+msgid "No projects yet."
+msgstr "Пока нет проектов."
+
+msgid "No review"
+msgstr "Нет итогов"
+
+msgid "No reviews were completed this week."
+msgstr "На этой неделе не подведены итоги ни одного дня."
+
+msgid "No reviews yet."
+msgstr "Пока нет итогов."
+
+msgid "No weekly reflection has been written for this week yet."
+msgstr "Итоги этой недели ещё не подведены."
+
+msgid "No wins captured yet."
+msgstr "Успехи пока не записаны."
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Not configured"
+msgstr "Не настроено"
+
+msgid "Not logged"
+msgstr "Нет записи"
+
+msgid "Not logged yet"
+msgstr "Пока нет записи"
+
+msgid "Not set"
+msgstr "Не указано"
+
+msgid "Not tracked"
+msgstr "Не отслеживается"
+
+msgid "Note"
+msgstr "Комментарий"
+
+msgid "Note links"
+msgstr "Связи заметок"
+
+msgid "Notes"
+msgstr "Заметки"
+
+msgid "Offline"
+msgstr "Недоступно"
+
+msgid "Okay"
+msgstr "Нормальное"
+
+msgid "On hold"
+msgstr "Отложено"
+
+msgid "One loop, every day"
+msgstr "Три шага каждый день"
+
+msgid "One workspace for your goals, daily habits, reflections and projects."
+msgstr "Единое пространство для целей, ежедневных привычек, итогов и проектов."
+
+msgid "Online"
+msgstr "Доступно"
+
+msgid "Open"
+msgstr "Открыто"
+
+msgid "Open %(name)s"
+msgstr "Открыть: %(name)s"
+
+msgid "Open full form"
+msgstr "Открыть полную форму"
+
+msgid "Open invites"
+msgstr "Открытые приглашения"
+
+msgid "Open projects"
+msgstr "К проектам"
+
+msgid "Open projects overview"
+msgstr "К обзору проектов"
+
+msgid "Open review"
+msgstr "К итогам дня"
+
+msgid "Open review history"
+msgstr "К истории итогов"
+
+msgid "Open tasks"
+msgstr "Открытые задачи"
+
+msgid "Open today's review"
+msgstr "К итогам дня"
+
+msgid "Open your daily operating system."
+msgstr "Войдите в личное рабочее пространство."
+
+msgid "Overall %(score)s/10"
+msgstr "Оценка дня: %(score)s/10"
+
+msgid "Overall score"
+msgstr "Общая оценка"
+
+msgid "Overdue"
+msgstr "Просрочено"
+
+msgid "Overdue tasks"
+msgstr "Просроченные задачи"
+
+msgid "Owner setup"
+msgstr "Настройка владельца"
+
+msgid "Owner setup | Dev Dashboard"
+msgstr "Настройка владельца | Панель разработчика"
+
+msgid "Page %(page)s of %(total)s"
+msgstr "Страница %(page)s из %(total)s"
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "Partial · Logged today"
+msgstr "Частично · Записано сегодня"
+
+msgid "Partial · logged"
+msgstr "Частично · Записано"
+
+msgid "Paused"
+msgstr "На паузе"
+
+msgid "Personal"
+msgstr "Личная"
+
+msgid "Personal library"
+msgstr "Личная библиотека"
+
+msgid "Personal workspace"
+msgstr "Личное пространство"
+
+msgid "Pinned"
+msgstr "Закреплённые"
+
+msgid "Please try again later."
+msgstr "Попробуйте ещё раз позже."
+
+msgid "Positive entries"
+msgstr "Положительные результаты"
+
+msgid "Potentially stale relative to selected week:"
+msgstr "Возможно, устарели к выбранной неделе:"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Priority"
+msgstr "Приоритет"
+
+msgid "Problems"
+msgstr "Трудности"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Profile | Dev Dashboard"
+msgstr "Профиль | Панель разработчика"
+
+msgid "Progress"
+msgstr "Прогресс"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Project pulse"
+msgstr "Ход проектов"
+
+msgid "Projects"
+msgstr "Проекты"
+
+msgid "Projects | Dev Dashboard"
+msgstr "Проекты | Панель разработчика"
+
+msgid "Public notes"
+msgstr "Публичные заметки"
+
+msgid "Ready: %(state)s"
+msgstr "Готовность: %(state)s"
+
+msgid "Ready: health only"
+msgstr "Готовность: только проверка доступности"
+
+msgid "Recent"
+msgstr "Недавние"
+
+msgid "Recent entries"
+msgstr "Недавние записи"
+
+msgid "Refine review"
+msgstr "Уточнить итоги"
+
+msgid "Reflect and reset"
+msgstr "Осмыслите и продолжайте"
+
+msgid "Reflect, then choose one concrete next step."
+msgstr "Подведите итоги и выберите один конкретный следующий шаг."
+
+msgid "Reflection"
+msgstr "Подведение итогов"
+
+msgid "Reflection stays structured on purpose: wins, problems, lessons, and next week focus."
+msgstr "Структура итогов помогает не упустить успехи, трудности, уроки и фокус следующей недели."
+
+msgid "Repeated habits:"
+msgstr "Привычки, выполненные несколько раз:"
+
+msgid "Repository URL"
+msgstr "Ссылка на репозиторий"
+
+msgid "Repository:"
+msgstr "Репозиторий:"
+
+msgid "Results pages"
+msgstr "Страницы результатов"
+
+msgid "Return to today's review"
+msgstr "Вернуться к итогам сегодняшнего дня"
+
+msgid "Review"
+msgstr "Итоги дня"
+
+msgid "Review History | Dev Dashboard"
+msgstr "История итогов | Панель разработчика"
+
+msgid "Review all goals"
+msgstr "Просмотреть все цели"
+
+msgid "Review for %(day)s"
+msgstr "Итоги за %(day)s"
+
+msgid "Review habit details"
+msgstr "Просмотреть детали привычек"
+
+msgid "Review history"
+msgstr "История итогов"
+
+msgid "Review saved"
+msgstr "Итоги сохранены"
+
+msgid "Review the marked fields. Your unsaved answers are still here."
+msgstr "Проверьте выделенные поля. Ваши несохранённые ответы остались в форме."
+
+msgid "Review today"
+msgstr "Итоги сегодня"
+
+msgid "Review your goals or start a new habit whenever you are ready."
+msgstr "Просмотрите цели или начните новую привычку, когда будете готовы."
+
+msgid "Reviews"
+msgstr "Итоги дня"
+
+msgid "Reviews completed"
+msgstr "Дней с итогами"
+
+msgid "Save entry"
+msgstr "Сохранить запись"
+
+msgid "Save goal"
+msgstr "Сохранить цель"
+
+msgid "Save habit"
+msgstr "Сохранить привычку"
+
+msgid "Save project"
+msgstr "Сохранить проект"
+
+msgid "Save review"
+msgstr "Сохранить итоги"
+
+msgid "Save the first entry to start tracking this habit."
+msgstr "Сохраните первую запись, чтобы начать отслеживание привычки."
+
+msgid "Save weekly reflection"
+msgstr "Сохранить итоги недели"
+
+msgid "Saved"
+msgstr "Сохранено"
+
+msgid "Saved record — Mood: %(mood)s | Energy: %(energy)s/10 | Focus: %(focus)s/10 | Overall: %(overall)s/10"
+msgstr "Сохранённая запись — Настроение: %(mood)s | Энергия: %(energy)s/10 | Концентрация: %(focus)s/10 | Оценка дня: %(overall)s/10"
+
+msgid "Saved review for %(day)s."
+msgstr "Итоги за %(day)s сохранены."
+
+msgid "Scores from 1 to 10."
+msgstr "Оценки от 1 до 10."
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Search by name or text"
+msgstr "Поиск по названию или тексту"
+
+msgid "Search goals"
+msgstr "Поиск целей"
+
+msgid "Search habits"
+msgstr "Поиск привычек"
+
+msgid "Search projects"
+msgstr "Поиск проектов"
+
+msgid "Select week"
+msgstr "Выбор недели"
+
+msgid "Selected week totals"
+msgstr "Показатели выбранной недели"
+
+msgid "Set direction"
+msgstr "Задайте направление"
+
+msgid "Set the next step"
+msgstr "Определить следующий шаг"
+
+msgid "Sign in required"
+msgstr "Требуется вход"
+
+msgid "Sign in to your workspace"
+msgstr "Войти в рабочее пространство"
+
+msgid "Skip to main content"
+msgstr "Перейти к основному содержимому"
+
+msgid "Slug cannot be changed after creation."
+msgstr "Адресный идентификатор нельзя менять после создания."
+
+msgid "Small repeatable actions that make the dashboard useful every day."
+msgstr "Небольшие повторяющиеся действия, которые помогают каждый день."
+
+msgid "Something went wrong."
+msgstr "Что-то пошло не так."
+
+msgid "Standard"
+msgstr "Обычная заметка"
+
+msgid "Start with one small habit to build your daily routine."
+msgstr "Начните с одной простой привычки, чтобы выстроить ежедневный распорядок."
+
+msgid "Started at"
+msgstr "Дата начала"
+
+msgid "State"
+msgstr "Состояние"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Structured notes, search, and knowledge workflows."
+msgstr "Структурированные заметки, поиск и работа со знаниями."
+
+msgid "Summary: %(state)s"
+msgstr "Сводка: %(state)s"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "Target %(count)s %(unit)s"
+msgstr "Цель: %(count)s %(unit)s"
+
+msgid "Target count"
+msgstr "Целевое количество"
+
+msgid "Target count must be at least 1."
+msgstr "Целевое количество должно быть не меньше 1."
+
+msgid "Target reached"
+msgstr "Цель достигнута"
+
+msgid "Target reached · Logged today"
+msgstr "Цель достигнута · Записано сегодня"
+
+msgid "Target reached · logged"
+msgstr "Цель достигнута · Записано"
+
+msgid "Tasks"
+msgstr "Задачи"
+
+msgid "The page is unavailable or has moved."
+msgstr "Страница недоступна или её адрес изменился."
+
+msgid "Thinking workspace"
+msgstr "Рабочее пространство знаний"
+
+msgid "This personal workspace is provisioned by its operator. Public registration is disabled."
+msgstr "Это личное пространство настраивается владельцем сервиса. Открытая регистрация отключена."
+
+msgid "Title"
+msgstr "Название"
+
+msgid "To do"
+msgstr "К выполнению"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Today | Dev Dashboard"
+msgstr "Сегодня | Панель разработчика"
+
+msgid "Today's Review | Dev Dashboard"
+msgstr "Итоги дня | Панель разработчика"
+
+msgid "Today's habits"
+msgstr "Сегодняшние привычки"
+
+msgid "Today, %(day)s"
+msgstr "Сегодня, %(day)s"
+
+msgid "Tomorrow plan"
+msgstr "План на завтра"
+
+msgid "Total notes"
+msgstr "Всего заметок"
+
+msgid "Track a project snapshot to keep focus and next steps visible."
+msgstr "Добавьте проект, чтобы видеть фокус и следующие шаги."
+
+msgid "Track small habits and active projects."
+msgstr "Отслеживайте привычки и активные проекты."
+
+msgid "Tracked"
+msgstr "Отслеживается"
+
+msgid "Try a shorter query or clear the selected state."
+msgstr "Попробуйте сократить запрос или сбросить фильтр состояния."
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Unit"
+msgstr "Единица измерения"
+
+msgid "Unsupported language."
+msgstr "Неподдерживаемый язык."
+
+msgid "Updated %(day)s"
+msgstr "Обновлено: %(day)s"
+
+msgid "Use a short structured reflection to close the week: what worked, what got in the way, what you learned, and what should matter next week."
+msgstr "Подведите краткие итоги недели: что удалось, что мешало, чему вы научились и что важно дальше."
+
+msgid "Use this page to see whether the week needs more execution, cleanup, or a clearer next step."
+msgstr "Эта страница поможет понять, требуется ли больше действий, корректировка планов или более ясный следующий шаг."
+
+msgid "Value"
+msgstr "Результат"
+
+msgid "Value must be between 1 and 10."
+msgstr "Значение должно быть от 1 до 10."
+
+msgid "View goal"
+msgstr "К цели"
+
+msgid "View project"
+msgstr "К проекту"
+
+msgid "Week at a glance"
+msgstr "Неделя в цифрах"
+
+msgid "Week reference: %(day)s"
+msgstr "Выбранная неделя: %(day)s"
+
+msgid "Week start date must be the Monday of that week."
+msgstr "Неделя должна начинаться с понедельника."
+
+msgid "Weekly"
+msgstr "Неделя"
+
+msgid "Weekly Reflection"
+msgstr "Итоги недели"
+
+msgid "Weekly Reflection | Dev Dashboard"
+msgstr "Итоги недели | Панель разработчика"
+
+msgid "Weekly Summary | Dev Dashboard"
+msgstr "Обзор недели | Панель разработчика"
+
+msgid "Weekly Summary ·"
+msgstr "Обзор недели ·"
+
+msgid "Weekly completions: %(count)s"
+msgstr "Выполнений за неделю: %(count)s"
+
+msgid "Weekly reflection"
+msgstr "Итоги недели"
+
+msgid "Weekly summary"
+msgstr "Обзор недели"
+
+msgid "Welcome back"
+msgstr "С возвращением"
+
+msgid "Wins"
+msgstr "Успехи"
+
+msgid "Workspace"
+msgstr "Рабочее пространство"
+
+msgid "Workspaces"
+msgstr "Рабочие пространства"
+
+msgid "Workspaces, projects, tasks, collaboration, and API surface."
+msgstr "Рабочие пространства, проекты, задачи, совместная работа и API."
+
+msgid "Write first review"
+msgstr "Подвести первые итоги"
+
+msgid "Write review"
+msgstr "Подвести итоги"
+
+msgid "Write today's review"
+msgstr "Подвести итоги дня"
+
+msgid "Write today's review to start building a useful reflection history."
+msgstr "Подведите итоги сегодняшнего дня, чтобы начать вести историю."
+
+msgid "Write weekly reflection"
+msgstr "Подвести итоги недели"
+
+msgid "You do not have permission to view this page."
+msgstr "У вас нет разрешения на просмотр этой страницы."
+
+msgid "Your next actions, not another task list."
+msgstr "Ваши следующие действия, а не ещё один список задач."
+
+msgid "current week"
+msgstr "текущая неделя"
+
+msgid "future week"
+msgstr "будущая неделя"
+
+msgid "healthy"
+msgstr "в норме"
+
+msgid "matching your filters"
+msgstr "по выбранным фильтрам"
+
+msgid "past week"
+msgstr "прошедшая неделя"
+
+msgid "times"
+msgstr "раз"
+
+msgid "| Dev Dashboard"
+msgstr "| Панель разработчика"
+
+msgid "← Previous week"
+msgstr "← Предыдущая неделя"
+
+msgctxt "action"
+msgid "Open"
+msgstr "Открыть"
+
+msgctxt "mood"
+msgid "Low"
+msgstr "Пониженное"
+
+msgid "%(count)d habit still needs an entry."
+msgid_plural "%(count)d habits still need an entry."
+msgstr[0] "Ещё %(count)d привычка без записи."
+msgstr[1] "Ещё %(count)d привычки без записей."
+msgstr[2] "Ещё %(count)d привычек без записей."
+
+msgid "%(count)d view"
+msgid_plural "%(count)d views"
+msgstr[0] "%(count)d просмотр"
+msgstr[1] "%(count)d просмотра"
+msgstr[2] "%(count)d просмотров"
+
+msgid "%(count)s goal"
+msgid_plural "%(count)s goals"
+msgstr[0] "%(count)s цель"
+msgstr[1] "%(count)s цели"
+msgstr[2] "%(count)s целей"
+
+msgid "%(count)s habit"
+msgid_plural "%(count)s habits"
+msgstr[0] "%(count)s привычка"
+msgstr[1] "%(count)s привычки"
+msgstr[2] "%(count)s привычек"
+
+msgid "%(count)s project"
+msgid_plural "%(count)s projects"
+msgstr[0] "%(count)s проект"
+msgstr[1] "%(count)s проекта"
+msgstr[2] "%(count)s проектов"
+
+msgid "Streak: %(count)s day"
+msgid_plural "Streak: %(count)s days"
+msgstr[0] "Серия: %(count)s день"
+msgstr[1] "Серия: %(count)s дня"
+msgstr[2] "Серия: %(count)s дней"

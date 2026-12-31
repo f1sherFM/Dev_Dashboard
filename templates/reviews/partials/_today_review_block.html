@@ -1,42 +1,38 @@
-<section id="today-review-block" class="card form-card">
-    <div class="detail-header">
-        <div>
-            <p class="eyebrow">Daily review</p>
-            <h1>Review for {{ today }}</h1>
-        </div>
-        <a class="button button--ghost" href="{% url 'reviews:history' %}">History</a>
-    </div>
-
+{% load i18n %}
+<section id="today-review-block" class="card form-card review-workbench">
+    <div class="detail-header"><div><p class="eyebrow">{% translate "Daily review" %}</p><h1>{% blocktranslate with day=target|default:today %}Review for {{ day }}{% endblocktranslate %}</h1><p class="section-caption">{% translate "Reflect, then choose one concrete next step." %}</p></div><a class="button button--ghost" href="{% url 'reviews:history' %}">{% translate "History" %}</a></div>
+    {% if saved %}<p class="form-success" role="status">{% blocktranslate with day=review.date %}Saved review for {{ day }}.{% endblocktranslate %}</p>
+    {% elif form.errors %}<p class="form-alert" role="alert">{% translate "Review the marked fields. Your unsaved answers are still here." %}</p>{% endif %}
     {% if review %}
-    <p><span class="status-chip status-chip--success">Saved</span></p>
-    <p class="muted">
-        Mood: {{ review.get_mood_display }} |
-        Energy: {{ review.energy_level }}/10 |
-        Focus: {{ review.focus_score }}/10 |
-        Overall: {{ review.overall_score }}/10
-    </p>
-    {% else %}
-    <p><span class="status-chip">Open</span></p>
-    {% endif %}
-
-    <form
-        method="post"
-        hx-post="{% url 'reviews:today' %}"
-        hx-target="#today-review-block"
-        hx-swap="outerHTML"
-    >
+    {% if not form.errors %}<p><span class="status-chip status-chip--success">{% translate "Saved" %}</span></p>{% endif %}
+    <p class="muted">{% blocktranslate with mood=review.get_mood_display energy=review.energy_level focus=review.focus_score overall=review.overall_score %}Saved record — Mood: {{ mood }} | Energy: {{ energy }}/10 | Focus: {{ focus }}/10 | Overall: {{ overall }}/10{% endblocktranslate %}</p>
+    {% elif not form.errors %}<p><span class="status-chip">{% translate "Open" %}</span></p>{% endif %}
+    {% if target and target != today %}<p class="muted">{% translate "Editing a different day." %} <a href="{% url 'reviews:today' %}">{% translate "Return to today's review" %}</a>.</p>{% endif %}
+    <form method="post" action="{% url 'reviews:today' %}" hx-post="{% url 'reviews:today' %}" hx-target="#today-review-block" hx-swap="outerHTML" hx-disabled-elt="find button">
         {% csrf_token %}
         {{ form.non_field_errors }}
-        {% for field in form %}
-        <div class="form-row">
-            {{ field.label_tag }}
-            {{ field }}
-            {{ field.errors }}
-        </div>
-        {% endfor %}
-        <div class="actions">
-            <button class="button" type="submit">Save review</button>
-            <a class="button button--ghost" href="{% url 'dashboard:home' %}">Back home</a>
-        </div>
+        <fieldset class="review-section">
+            <legend>{% translate "01 · Check in" %}</legend>
+            <div class="inline-grid">
+                {% include "includes/review_field.html" with field=form.date %}
+                {% include "includes/review_field.html" with field=form.mood %}
+            </div>
+            <div class="review-scores">
+                {% include "includes/review_field.html" with field=form.energy_level %}
+                {% include "includes/review_field.html" with field=form.focus_score %}
+                {% include "includes/review_field.html" with field=form.overall_score %}
+            </div>
+            <p class="section-caption">{% translate "Scores from 1 to 10." %}</p>
+        </fieldset>
+        <fieldset class="review-section">
+            <legend>{% translate "02 · Reflect" %}</legend>
+            <div class="inline-grid">
+                {% include "includes/review_field.html" with field=form.wins %}
+                {% include "includes/review_field.html" with field=form.problems %}
+            </div>
+            {% include "includes/review_field.html" with field=form.lessons %}
+        </fieldset>
+        <fieldset class="review-section"><legend>{% translate "03 · Plan tomorrow" %}</legend>{% include "includes/review_field.html" with field=form.tomorrow_plan %}</fieldset>
+        <div class="actions"><button id="save-review" class="button" type="submit">{% translate "Save review" %}</button><a class="button button--ghost" href="{% url 'dashboard:home' %}">{% translate "Back home" %}</a></div>
     </form>
 </section>

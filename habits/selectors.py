@@ -3,12 +3,23 @@ from datetime import timedelta
 
 from django.db.models import Count, Max, Prefetch, Q
 
+from django.utils.translation import gettext_lazy as _
+
 from .models import Habit, HabitEntry
 
 
-def get_habits_for_list():
-    return Habit.objects.prefetch_related(
-        Prefetch("entries", queryset=HabitEntry.objects.order_by("-date", "-updated_at"))
+HABIT_FILTERS = (("active", _("Active")), ("inactive", _("Inactive")))
+
+
+def get_habits_for_list(*, query="", state=""):
+    habits = Habit.objects.all()
+    if query:
+        habits = habits.filter(Q(name__icontains=query) | Q(description__icontains=query))
+    if state in {"active", "inactive"}:
+        habits = habits.filter(is_active=state == "active")
+    return habits.order_by("-is_active", "name", "pk").prefetch_related(
+        Prefetch("entries", queryset=HabitEntry.objects.order_by("-date", "-updated_at", "-pk")[:1],
+                 to_attr="latest_entries")
     )
 
 
@@ -57,10 +68,14 @@ def get_habit_progress(habit, *, today=None):
     }
 
 
+def get_habit_entry_for_date(habit, day):
+    return habit.entries.filter(date=day).first()
+
+
 def get_habit_detail_context(habit, *, today=None, limit=7):
     today = today or date.today()
     return {
-        "todays_entry": habit.entries.filter(date=today).first(),
+        "todays_entry": get_habit_entry_for_date(habit, today),
         "recent_entries": get_recent_entries_for_habit(habit, limit=limit),
         "progress": get_habit_progress(habit, today=today),
     }

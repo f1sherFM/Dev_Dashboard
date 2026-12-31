@@ -1,25 +1,26 @@
 {% extends "base.html" %}
+{% load i18n dashboard_i18n %}
 
-{% block title %}{{ habit.name }} | Dev Dashboard{% endblock %}
+{% block title %}{{ habit.name }} {% translate "| Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card detail-card">
     <div class="detail-header">
         <div>
-            <p class="eyebrow">Habit</p>
+            <p class="eyebrow">{% translate "Habit" %}</p>
             <h1>{{ habit.name }}</h1>
         </div>
-        <a class="button" href="{% url 'habits:edit' habit.slug %}">Edit habit</a>
+        <a class="button" href="{% url 'habits:edit' habit.slug %}">{% translate "Edit habit" %}</a>
     </div>
     <div class="chip-row">
         <span class="status-chip">{{ habit.get_frequency_display }}</span>
-        <span class="status-chip">Target {{ habit.target_count }} {{ habit.unit }}</span>
-        <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:"Active,Inactive" }}</span>
+        <span class="status-chip">{% blocktranslate with count=habit.target_count unit=habit.unit|display_unit %}Target {{ count }} {{ unit }}{% endblocktranslate %}</span>
+        <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:_("Active,Inactive") }}</span>
     </div>
-    <p>{{ habit.description|default:"No description yet." }}</p>
+    <p>{{ habit.description|default:_("No description yet.") }}</p>
 
     <div class="actions">
-        <a class="button button--ghost" href="{% url 'habits:list' %}">Back to habits</a>
+        <a class="button button--ghost" href="{% url 'habits:list' %}">{% translate "Back to habits" %}</a>
     </div>
 </section>
 

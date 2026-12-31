@@ -1,18 +1,25 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+
+from core.list_filters import list_page, read_list_filters
 
 from .forms import ProjectSnapshotForm
-from .selectors import get_project_by_slug, get_projects_for_list
+from .selectors import PROJECT_FILTERS, get_project_by_slug, get_projects_for_list
 from .services import create_project_snapshot, update_project_snapshot
 
 
 @login_required
 def project_list_view(request):
-    return render(
-        request,
-        "projects_overview/project_list.html",
-        {"projects": get_projects_for_list()},
+    query, state = read_list_filters(request, PROJECT_FILTERS)
+    context = list_page(
+        request, queryset=get_projects_for_list(query=query, state=state),
+        query=query, state=state, choices=PROJECT_FILTERS, reset_url=reverse("projects_overview:list"),
     )
+    return render(request, "projects_overview/project_list.html", {
+        **context, "projects": context["page_obj"].object_list,
+    })
 
 
 @login_required
@@ -31,7 +38,7 @@ def project_create_view(request):
     return render(
         request,
         "projects_overview/project_form.html",
-        {"form": form, "page_title": "Create Project"},
+        {"form": form, "page_title": _("Create Project")},
     )
 
 
@@ -46,5 +53,5 @@ def project_update_view(request, slug):
     return render(
         request,
         "projects_overview/project_form.html",
-        {"form": form, "project": project, "page_title": "Edit Project"},
+        {"form": form, "project": project, "page_title": _("Edit Project")},
     )

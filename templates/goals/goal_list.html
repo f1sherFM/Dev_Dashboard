@@ -1,18 +1,20 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Goals | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Goals | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="stack">
     <div class="page-header">
         <div>
-            <p class="eyebrow">Direction</p>
-            <h1>Goals</h1>
-            <p class="lead">Keep the few outcomes that matter visible and easy to revisit.</p>
+            <p class="eyebrow">{% translate "Direction" %}</p>
+            <h1>{% translate "Goals" %}</h1>
+            <p class="lead">{% translate "Keep the few outcomes that matter visible and easy to revisit." %}</p>
         </div>
-        <a class="button" href="{% url 'goals:create' %}">Create goal</a>
+        <a class="button" href="{% url 'goals:create' %}">{% translate "Create goal" %}</a>
     </div>
 
+    {% include "includes/list_filters.html" with collection_name="goals" search_label=_("Search goals") filter_label=_("Filter goals") %}
     {% if goals %}
     <ul class="item-grid">
         {% for goal in goals %}
@@ -22,23 +24,26 @@
                 <span class="status-chip">{{ goal.get_type_display }}</span>
                 <span class="status-chip">{{ goal.get_status_display }}</span>
                 <span class="status-chip status-chip--priority">{{ goal.get_priority_display }}</span>
-                {% if goal.deadline %}<span class="status-chip">Due {{ goal.deadline }}</span>{% endif %}
-                {% if goal.is_archived %}<span class="status-chip">Archived</span>{% endif %}
+                {% if goal.deadline %}<span class="status-chip">{% blocktranslate with day=goal.deadline %}Due {{ day }}{% endblocktranslate %}</span>{% endif %}
+                {% if goal.is_archived %}<span class="status-chip">{% translate "Archived" %}</span>{% endif %}
             </div>
             {% if goal.description %}
             <p>{{ goal.description|truncatechars:180 }}</p>
             {% endif %}
             <div class="actions">
-                <a class="button button--small button--secondary" href="{% url 'goals:detail' goal.slug %}">Open</a>
+                <a class="button button--small button--secondary" href="{% url 'goals:detail' goal.slug %}">{% translate "Open" context "action" %}</a>
             </div>
         </li>
         {% endfor %}
     </ul>
+    {% include "includes/list_pagination.html" %}
+    {% elif is_filtered %}
+    <div class="card empty-state"><strong>{% translate "No matching results." %}</strong><p>{% translate "Try a shorter query or clear the selected state." %}</p><a class="button button--ghost" href="{{ reset_url }}">{% translate "Clear filters" %}</a></div>
     {% else %}
     <div class="card empty-state">
-        <strong>No goals yet.</strong>
-        <p>Create one active goal to give the daily dashboard a meaningful direction.</p>
-        <a class="button" href="{% url 'goals:create' %}">Create first goal</a>
+        <strong>{% translate "No goals yet." %}</strong>
+        <p>{% translate "Create one active goal to give the daily dashboard a meaningful direction." %}</p>
+        <a class="button" href="{% url 'goals:create' %}">{% translate "Create first goal" %}</a>
     </div>
     {% endif %}
 </section>

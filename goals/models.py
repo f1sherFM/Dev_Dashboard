@@ -1,24 +1,25 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class GoalType(models.TextChoices):
-    PERSONAL = "personal", "Personal"
-    CAREER = "career", "Career"
-    HEALTH = "health", "Health"
-    LEARNING = "learning", "Learning"
+    PERSONAL = "personal", _("Personal")
+    CAREER = "career", _("Career")
+    HEALTH = "health", _("Health")
+    LEARNING = "learning", _("Learning")
 
 
 class GoalStatus(models.TextChoices):
-    ACTIVE = "active", "Active"
-    PAUSED = "paused", "Paused"
-    COMPLETED = "completed", "Completed"
+    ACTIVE = "active", _("Active")
+    PAUSED = "paused", _("Paused")
+    COMPLETED = "completed", _("Completed")
 
 
 class GoalPriority(models.TextChoices):
-    LOW = "low", "Low"
-    MEDIUM = "medium", "Medium"
-    HIGH = "high", "High"
+    LOW = "low", _("Low")
+    MEDIUM = "medium", _("Medium")
+    HIGH = "high", _("High")
 
 
 class Goal(models.Model):
@@ -52,4 +53,4 @@ class Goal(models.Model):
         if not self._state.adding:
             original = Goal.objects.filter(pk=self.pk).values_list("slug", flat=True).first()
             if original and original != self.slug:
-                raise ValidationError({"slug": "Slug cannot be changed after creation."})
+                raise ValidationError({"slug": _("Slug cannot be changed after creation.")})

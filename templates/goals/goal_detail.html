@@ -1,32 +1,33 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ goal.title }} | Dev Dashboard{% endblock %}
+{% block title %}{{ goal.title }} {% translate "| Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card detail-card">
     <div class="detail-header">
         <div>
-            <p class="eyebrow">Goal</p>
+            <p class="eyebrow">{% translate "Goal" %}</p>
             <h1>{{ goal.title }}</h1>
         </div>
-        <a class="button" href="{% url 'goals:edit' goal.slug %}">Edit goal</a>
+        <a class="button" href="{% url 'goals:edit' goal.slug %}">{% translate "Edit goal" %}</a>
     </div>
     <div class="chip-row">
         <span class="status-chip">{{ goal.get_type_display }}</span>
         <span class="status-chip">{{ goal.get_status_display }}</span>
         <span class="status-chip status-chip--priority">{{ goal.get_priority_display }}</span>
-        <span class="status-chip">{{ goal.is_archived|yesno:"Archived,Visible" }}</span>
+        <span class="status-chip">{{ goal.is_archived|yesno:_("Archived,Visible") }}</span>
     </div>
     {% if goal.deadline %}
-    <p><strong>Deadline:</strong> {{ goal.deadline }}</p>
+    <p><strong>{% translate "Deadline:" %}</strong> {{ goal.deadline }}</p>
     {% endif %}
     {% if goal.completed_at %}
-    <p><strong>Completed at:</strong> {{ goal.completed_at|date:"Y-m-d H:i" }}</p>
+    <p><strong>{% translate "Completed at:" %}</strong> {{ goal.completed_at|date:"Y-m-d H:i" }}</p>
     {% endif %}
-    <p>{{ goal.description|default:"No description yet." }}</p>
+    <p>{{ goal.description|default:_("No description yet.") }}</p>
 
     <div class="actions">
-        <a class="button button--ghost" href="{% url 'goals:list' %}">Back to goals</a>
+        <a class="button button--ghost" href="{% url 'goals:list' %}">{% translate "Back to goals" %}</a>
     </div>
 </section>
 {% endblock %}

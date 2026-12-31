@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Log Entry | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Log Entry | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card">
-    <h1>Log entry for {{ habit.name }}</h1>
+    <h1>{% blocktranslate with name=habit.name %}Log entry for {{ name }}{% endblocktranslate %}</h1>
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
@@ -15,8 +16,8 @@
         </div>
         {% endfor %}
         <div class="actions">
-            <button class="button" type="submit">Save entry</button>
-            <a href="{% url 'habits:detail' habit.slug %}">Cancel</a>
+            <button class="button" type="submit">{% translate "Save entry" %}</button>
+            <a href="{% url 'habits:detail' habit.slug %}">{% translate "Cancel" %}</a>
         </div>
     </form>
 </section>

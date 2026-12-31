@@ -1,0 +1,22 @@
+{% load static i18n %}
+<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% translate "Page not found" %} | {% translate "Dev Dashboard" %}</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/nande.css' %}">
+</head>
+<body>
+    <main class="content-frame" id="main-content">
+        <section class="card auth-card">
+            <p class="eyebrow">NANDE · 404</p>
+            <h1>{% translate "Page not found" %}</h1>
+            <p>{% translate "The page is unavailable or has moved." %}</p>
+            <a class="button" href="{% url 'dashboard:home' %}">{% translate "Back home" %}</a>
+        </section>
+    </main>
+</body>
+</html>

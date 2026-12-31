@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Owner setup | Dev Dashboard{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Owner setup | Dev Dashboard" %}{% endblock %}
 {% block content %}
 <section class="card form-card auth-card">
-    <h1>Owner setup</h1>
-    <p>This personal workspace is provisioned by its operator. Public registration is disabled.</p>
-    <a class="button" href="{% url 'accounts:login' %}">Back to login</a>
+    <h1>{% translate "Owner setup" %}</h1>
+    <p>{% translate "This personal workspace is provisioned by its operator. Public registration is disabled." %}</p>
+    <a class="button" href="{% url 'accounts:login' %}">{% translate "Back to login" %}</a>
 </section>
 {% endblock %}

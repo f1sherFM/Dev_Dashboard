@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.http import JsonResponse
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -31,6 +31,11 @@ def ecosystem_summary(request):
     return JsonResponse(build_ecosystem_summary())
 
 
+def _canonical_goal_priority(goal):
+    with translation.override("en"):
+        return goal.get_priority_display()
+
+
 def build_ecosystem_summary():
     today = timezone.localdate()
     active_goals = Goal.objects.filter(status="active", is_archived=False)
@@ -49,7 +54,7 @@ def build_ecosystem_summary():
     recent_items.extend(
         {
             "label": goal.title,
-            "detail": f"{goal.get_priority_display()} priority goal",
+            "detail": f"{_canonical_goal_priority(goal)} priority goal",
             "url": reverse("goals:detail", kwargs={"slug": goal.slug}),
         }
         for goal in latest_goals[: max(0, 3 - len(recent_items))]

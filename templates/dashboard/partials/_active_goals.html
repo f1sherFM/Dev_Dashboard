@@ -1,7 +1,8 @@
+{% load i18n %}
 <section class="card dashboard-card">
     <div class="actions dashboard-card__header">
-        <h2>Top active goals</h2>
-        <a href="{% url 'goals:list' %}">All goals</a>
+        <h2>{% translate "Active goals" %}</h2>
+        <a href="{% url 'goals:list' %}">{% translate "All goals" %}</a>
     </div>
 
     {% if top_active_goals %}
@@ -10,8 +11,8 @@
         <li class="compact-list__item compact-list__item--stacked">
             <a href="{% url 'goals:detail' goal.slug %}"><strong>{{ goal.title }}</strong></a>
             <div class="goal-meta">
-                {{ goal.get_priority_display }} priority
-                {% if goal.deadline %}| Deadline: {{ goal.deadline }}{% endif %}
+                {% blocktranslate with priority=goal.get_priority_display %}{{ priority }} priority{% endblocktranslate %}
+                {% if goal.deadline %}· <span class="{% if goal.deadline < today %}due-over{% endif %}">{% if goal.deadline < today %}{% translate "Overdue" %}{% elif goal.deadline == today %}{% translate "Due today" %}{% else %}{% blocktranslate with day=goal.deadline|date:_("M j") %}Due {{ day }}{% endblocktranslate %}{% endif %}</span>{% endif %}
             </div>
             {% if goal.description %}
             <div>{{ goal.description|truncatechars:110 }}</div>
@@ -21,9 +22,9 @@
     </ul>
     {% else %}
     <div class="empty-state empty-state--compact">
-        <strong>No active goals yet.</strong>
-        <p>Add one meaningful goal so Home can keep it visible.</p>
-        <a class="button button--small" href="{% url 'goals:create' %}">Create goal</a>
+        <strong>{% translate "No active goals yet." %}</strong>
+        <p>{% translate "Add one meaningful goal so Home can keep it visible." %}</p>
+        <a class="button button--small" href="{% url 'goals:create' %}">{% translate "Create goal" %}</a>
     </div>
     {% endif %}
 </section>

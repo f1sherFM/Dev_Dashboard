@@ -1,14 +1,15 @@
+{% load i18n %}
 {% if ecosystem_service_panel %}
 <section class="ecosystem-panel" aria-labelledby="ecosystem-panel-title">
     <div class="ecosystem-panel__header">
         <div>
-            <p class="eyebrow">Local ecosystem</p>
-            <h2 id="ecosystem-panel-title">NANDE service center</h2>
-            <p class="lead">Jump between local services and see whether the workspace is live.</p>
+            <p class="eyebrow">{% translate "Connected workspace" %}</p>
+            <h2 id="ecosystem-panel-title">{% translate "Ecosystem status" %}</h2>
+            <p class="lead">{% blocktranslate with checked=ecosystem_service_panel.checked_at|date:_("H:i, M j") %}Health checked {{ checked }}. Service access is independent.{% endblocktranslate %}</p>
         </div>
         <div class="ecosystem-panel__status {% if ecosystem_service_panel.all_healthy %}ecosystem-panel__status--ok{% endif %}">
             <strong>{{ ecosystem_service_panel.healthy_count }}/{{ ecosystem_service_panel.total_count }}</strong>
-            <span>healthy</span>
+            <span>{% translate "healthy" %}</span>
         </div>
     </div>
 
@@ -21,23 +22,23 @@
                     <h3>{{ service.role }}</h3>
                 </div>
                 {% if service.is_current %}
-                    <span class="status-chip status-chip--success">Current</span>
+                    <span class="status-chip">{% translate "Current" %}</span>
                 {% endif %}
             </div>
             <p>{{ service.description }}</p>
             <div class="ecosystem-service-card__checks">
                 <span class="service-check service-check--{{ service.live.class }}">
-                    Live: {{ service.live.label }}
+                    {% blocktranslate with state=service.live.label %}Live: {{ state }}{% endblocktranslate %}
                 </span>
                 {% if service.ready %}
                     <span class="service-check service-check--{{ service.ready.class }}">
-                        Ready: {{ service.ready.label }}
+                        {% blocktranslate with state=service.ready.label %}Ready: {{ state }}{% endblocktranslate %}
                     </span>
                 {% else %}
-                    <span class="service-check service-check--neutral">Ready: health only</span>
+                    <span class="service-check service-check--neutral">{% translate "Ready: health only" %}</span>
                 {% endif %}
                 <span class="service-check service-check--{{ service.summary.class }}">
-                    Summary: {{ service.summary.label }}{% if service.summary.ok == False and service.summary.detail %} ({{ service.summary.detail }}){% endif %}
+                    {% blocktranslate with state=service.summary.label %}Summary: {{ state }}{% endblocktranslate %}{% if service.summary.ok == False and service.summary.detail %} ({{ service.summary.detail }}){% endif %}
                 </span>
             </div>
             {% if service.summary.metrics %}
@@ -52,7 +53,7 @@
             {% endif %}
             {% if service.summary.recent_items %}
             <div class="ecosystem-recent">
-                <span>Recent</span>
+                <span>{% translate "Recent" %}</span>
                 <ul>
                     {% for item in service.summary.recent_items|slice:":2" %}
                     <li>
@@ -67,9 +68,14 @@
                 </ul>
             </div>
             {% endif %}
+            {% if user.is_authenticated and service.summary.links %}
+            <ul class="service-links" aria-label="{% blocktranslate with name=service.label %}{{ name }} shortcuts{% endblocktranslate %}">
+                {% for link in service.summary.links %}{% if link.url %}<li><a href="{{ link.url }}">{{ link.label }} <span aria-hidden="true">→</span></a></li>{% endif %}{% endfor %}
+            </ul>
+            {% endif %}
             <div class="actions">
                 <a class="button button--small {% if not service.is_current %}button--ghost{% endif %}" href="{{ service.url }}">
-                    Open {{ service.label }}
+                    {% blocktranslate with name=service.label %}Open {{ name }}{% endblocktranslate %}
                 </a>
             </div>
         </article>

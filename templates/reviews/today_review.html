@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Today's Review | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Today's Review | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 {% include "reviews/partials/_today_review_block.html" %}
