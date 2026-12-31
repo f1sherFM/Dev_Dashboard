@@ -4,7 +4,7 @@
 
 **English** · [Русский](README.ru.md) | [Quick start](#quick-start) · [Architecture](#architecture) · [Integration](#nande-ecosystem) · [Testing](#testing)
 
-`Python 3.12 / 3.14` · `Django 5.2` · `HTMX 2.0.4` · `SQLite / PostgreSQL` · `Docker`
+`Python 3.12 / 3.14` · `Django 5.2.20 LTS` · `HTMX 2.0.4` · `SQLite / PostgreSQL` · `Docker`
 
 ![English Today workbench with habit progress, review status and active goals](docs/screenshots/workbench-today-en.webp)
 
@@ -44,12 +44,12 @@ Switch **RU / EN** in the top navigation. One server-rendered application serves
 
 ## Quick start
 
-Use Python 3.12 or 3.14 and Git. The commands below target the `dev/2.0` Workbench branch and use the local development example, not production settings.
+Use Python 3.12 or 3.14 and Git. The commands below use the released default branch (`main`) and the local development example, not production settings.
 
 ### 1. Install
 
 ```sh
-git clone --branch dev/2.0 https://github.com/f1sherFM/Dev_Dashboard.git
+git clone https://github.com/f1sherFM/Dev_Dashboard.git
 cd Dev_Dashboard
 python -m venv .venv
 ```
@@ -118,6 +118,19 @@ Each application is independently deployable and has its own authentication boun
 | [Team Task Manager](https://github.com/f1sherFM/Team_Task_Manager) | Workspaces, projects and concrete task execution | `127.0.0.1:8104` |
 
 See [.env.example](.env.example) for navigation (`*_URL`), availability (`*_HEALTH_URL`), TTM readiness (`TASK_MANAGER_READINESS_URL`) and summary configuration (`*_SUMMARY_URL`). Health and summary are independent: an unconfigured service is not assumed to be online, a failed or incompatible response is not silently treated as a zero, and valid summaries remain available if another provider fails. Signed-out visitors see health status only.
+
+### Preview all four apps locally
+
+Different ports on the same host still share browser cookies. To keep all four independent Django sessions and CSRF cookies separate in one browser, use different loopback hosts for the simultaneous preview. In each app's local `.env`, set the same navigation map:
+
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
+```
+
+Bind Home with `python manage.py runserver 127.0.0.11:8101`, adding `127.0.0.11` to Home's `ALLOWED_HOSTS`. Bind each other app to its own host and port above, and allow that app's own host. Update the explicitly configured health, readiness, summary and trusted CSRF URLs in each app's local `.env` to the corresponding host and port. Leave optional private summary URLs and tokens unset unless intentionally testing that integration. Sign in separately on each host. If the OS does not support these loopback aliases, use separate hostnames resolving to loopback instead; different ports alone are not sufficient. For a single-app start the original `127.0.0.1:8101` address remains supported.
 
 ### Private summary access
 
