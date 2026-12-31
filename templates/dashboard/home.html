@@ -19,66 +19,12 @@
         </div>
     </div>
 
-    <aside class="today-panel">
-        <div class="today-panel__top">
-            <span>Daily progress</span>
-            <strong>{{ daily_completion_percent }}%</strong>
-            <div class="progress-bar" aria-label="Habit completion">
-                <span style="width: {{ daily_completion_percent }}%"></span>
-            </div>
-        </div>
-        <div class="metric-row">
-            <div>
-                <strong>{{ completed_habits_count }}/{{ today_habits_count }}</strong>
-                <span>habits logged</span>
-            </div>
-            <div>
-                <strong>{{ attention_items|length }}</strong>
-                <span>attention</span>
-            </div>
-        </div>
-        <div class="metric-row">
-            <div>
-                <strong>{% if todays_review %}Done{% else %}Open{% endif %}</strong>
-                <span>review</span>
-            </div>
-            <div>
-                <strong>{{ active_projects|length }}</strong>
-                <span>projects</span>
-            </div>
-        </div>
-    </aside>
+{% include "dashboard/partials/_daily_progress.html" %}
 </section>
 
 {% include "dashboard/partials/_ecosystem_services.html" %}
 
-<section class="focus-strip">
-    <div class="actions dashboard-card__header">
-        <div>
-            <p class="eyebrow">Focus queue</p>
-            <h2>What needs attention today</h2>
-        </div>
-        <a class="button button--ghost button--small" href="{% url 'dashboard:home' %}">Refresh</a>
-    </div>
-    {% if attention_items %}
-    <ul class="attention-grid">
-        {% for item in attention_items %}
-        <li class="attention-card">
-            <strong>{{ item.title }}</strong>
-            <p>{{ item.description }}</p>
-            <div class="actions">
-                <a class="button button--small" href="{{ item.action_url }}">{{ item.action_label }}</a>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <div class="empty-state empty-state--compact">
-        <strong>Daily loop is in good shape.</strong>
-        <p>Habits are logged, the review is done, and there is nothing urgent on the dashboard right now.</p>
-    </div>
-    {% endif %}
-</section>
+{% include "dashboard/partials/_focus_queue.html" %}
 
 <section class="dashboard-grid home-grid">
     {% include "dashboard/partials/_today_habits.html" %}

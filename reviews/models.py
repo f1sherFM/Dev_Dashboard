@@ -32,7 +32,7 @@ class DailyReview(models.Model):
         super().clean()
         for field_name in ("energy_level", "focus_score", "overall_score"):
             value = getattr(self, field_name)
-            if value < 1 or value > 10:
+            if isinstance(value, int) and not 1 <= value <= 10:
                 raise ValidationError({field_name: "Value must be between 1 and 10."})
 
     def __str__(self):

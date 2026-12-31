@@ -1,0 +1,78 @@
+name: Dashboard checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  django:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.14']
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: dashboard
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_ENV: test
+      DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://postgres:ci-only@127.0.0.1:5432/dashboard' || '' }}
+      DEV_DASHBOARD_HEALTH_URL: ''
+      KNOWLEDGE_SYSTEM_HEALTH_URL: ''
+      KNOWLEDGE_BASE_HEALTH_URL: ''
+      TASK_MANAGER_HEALTH_URL: ''
+      TASK_MANAGER_READINESS_URL: ''
+      KNOWLEDGE_BASE_SUMMARY_URL: ''
+      TASK_MANAGER_SUMMARY_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py migrate --noinput
+      - run: python manage.py test --noinput
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t dashboard-ci .
+      - name: Check liveness on default and assigned ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          for port in 8000 8765; do
+            args=()
+            if [[ "$port" != 8000 ]]; then args+=(-e "PORT=$port"); fi
+            docker run -d --name "test-$port" -e SECRET_KEY -e ALLOWED_HOSTS=localhost \
+              "${args[@]}" -p "127.0.0.1:$port:$port" dashboard-ci
+            for i in {1..40}; do
+              if curl -fsS "http://127.0.0.1:$port/healthz/" >/dev/null; then break; fi
+              sleep 1
+            done
+            docker exec "test-$port" python -m config.container
+            docker stop "test-$port"
+          done
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt playwright==1.66.1
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save htmx.org@2.0.4
+      - run: python scripts/browser_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"

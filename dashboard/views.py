@@ -1,8 +1,8 @@
-from datetime import datetime
-
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
+
+from core.report_dates import report_date
 
 from .selectors import get_dashboard_context, get_ecosystem_service_panel, get_weekly_summary
 
@@ -17,13 +17,6 @@ def home(request):
 
 @login_required
 def weekly_summary_view(request):
-    reference_date = None
-    raw_date = request.GET.get("date")
-    if raw_date:
-        try:
-            reference_date = datetime.strptime(raw_date, "%Y-%m-%d").date()
-        except ValueError:
-            reference_date = None
-
+    reference_date = report_date(request.GET.get("date"))
     context = get_weekly_summary(reference_date=reference_date)
     return render(request, "dashboard/weekly_summary.html", context)

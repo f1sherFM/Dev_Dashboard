@@ -1,5 +1,4 @@
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -17,14 +16,12 @@ def _render_habit_log_block(request, *, habit, form):
     return render(request, "habits/partials/_habit_log_block.html", context)
 
 
-def _render_dashboard_habit_widget(request):
-    from dashboard.selectors import get_dashboard_context
+def _render_dashboard_habit_widget(request, *, habit, form):
+    from dashboard.selectors import get_daily_widgets
 
-    return render(
-        request,
-        "dashboard/partials/_today_habits.html",
-        get_dashboard_context(today=timezone.localdate()),
-    )
+    context = get_daily_widgets(today=timezone.localdate())
+    context.update(error_habit_id=habit.pk, entry_errors=form.errors)
+    return render(request, "dashboard/partials/_log_result.html", context)
 
 
 @login_required
@@ -79,27 +76,23 @@ def habit_update_view(request, slug):
 @login_required
 def habit_log_entry_view(request, slug):
     habit = get_object_or_404(get_habit_by_slug(slug))
-    form = HabitEntryForm(request.POST or None)
+    form = HabitEntryForm(request.POST if request.method == "POST" else None)
     source = request.POST.get("source")
     if request.method == "POST" and form.is_valid():
         log_habit_entry(habit=habit, **form.cleaned_data)
         if request.headers.get("HX-Request") == "true":
             if source == "dashboard":
-                return _render_dashboard_habit_widget(request)
+                return _render_dashboard_habit_widget(request, habit=habit, form=form)
             fresh_form = HabitEntryForm(initial={"date": timezone.localdate()})
             return _render_habit_log_block(request, habit=habit, form=fresh_form)
+        if source == "dashboard":
+            return redirect("dashboard:home")
         return redirect("habits:detail", slug=habit.slug)
 
     if request.headers.get("HX-Request") == "true":
         if source == "dashboard":
-            response = _render_dashboard_habit_widget(request)
-            if form.errors:
-                response.status_code = 400
-            return response
-        response = _render_habit_log_block(request, habit=habit, form=form)
-        if form.errors:
-            response.status_code = 400
-        return response
+            return _render_dashboard_habit_widget(request, habit=habit, form=form)
+        return _render_habit_log_block(request, habit=habit, form=form)
 
     return render(
         request,

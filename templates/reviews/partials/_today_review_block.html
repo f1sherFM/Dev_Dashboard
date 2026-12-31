@@ -1,4 +1,4 @@
-<section class="card form-card">
+<section id="today-review-block" class="card form-card">
     <div class="detail-header">
         <div>
             <p class="eyebrow">Daily review</p>
@@ -26,6 +26,7 @@
         hx-swap="outerHTML"
     >
         {% csrf_token %}
+        {{ form.non_field_errors }}
         {% for field in form %}
         <div class="form-row">
             {{ field.label_tag }}
