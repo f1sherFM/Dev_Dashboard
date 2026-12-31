@@ -13,6 +13,7 @@
         <a class="button" href="{% url 'goals:create' %}">Create goal</a>
     </div>
 
+    {% include "includes/list_filters.html" with collection_name="goals" singular_name="goal" %}
     {% if goals %}
     <ul class="item-grid">
         {% for goal in goals %}
@@ -34,6 +35,9 @@
         </li>
         {% endfor %}
     </ul>
+    {% include "includes/list_pagination.html" %}
+    {% elif is_filtered %}
+    <div class="card empty-state"><strong>No matching results.</strong><p>Try a shorter query or clear the selected state.</p><a class="button button--ghost" href="{{ reset_url }}">Clear filters</a></div>
     {% else %}
     <div class="card empty-state">
         <strong>No goals yet.</strong>

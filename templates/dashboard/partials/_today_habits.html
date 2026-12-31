@@ -1,57 +1,39 @@
-<section class="card dashboard-card" id="dashboard-today-habits">
-    <div class="actions dashboard-card__header">
-        <h2>Today's habits</h2>
-        <a href="{% url 'habits:list' %}">All habits</a>
-    </div>
-
+<section class="card dashboard-card habits-workbench" id="dashboard-today-habits" aria-labelledby="habits-heading">
+    <header class="actions dashboard-card__header">
+        <div><h2 id="habits-heading">Today's habits</h2><p class="section-caption">Log your target in one step, or edit the actual amount.</p></div>
+        <a class="inline-link" href="{% url 'habits:list' %}">Manage habits <span aria-hidden="true">→</span></a>
+    </header>
     {% if today_habits %}
-    <ul class="compact-list">
+    <ul class="habit-list">
         {% for habit in today_habits %}
-        <li class="compact-list__item">
-            <div>
-                <strong>{{ habit.name }}</strong>
-                <div class="goal-meta">Target: {{ habit.target_count }} {{ habit.unit }}</div>
-                <div class="goal-meta">
-                    Streak: {{ habit.progress.current_streak }} |
-                    Last done:
-                    {% if habit.progress.last_completed_date %}
-                    {{ habit.progress.last_completed_date }}
-                    {% else %}
-                    none
-                    {% endif %}
-                </div>
-            </div>
-            <div class="dashboard-state">
-                {% if habit.pk == error_habit_id %}<div role="alert">{{ entry_errors }}</div>{% endif %}
+        <li class="habit-row">
+            <div class="habit-row__name"><a class="habit-name" href="{% url 'habits:detail' habit.slug %}">{{ habit.name }}</a><span class="muted">{{ habit.get_frequency_display }} · {{ habit.target_count }} {{ habit.unit }} target</span><span class="muted">{{ habit.progress.current_streak }} day streak{% if habit.progress.last_completed_date %} · Last done {{ habit.progress.last_completed_date|date:"M j" }}{% endif %}</span></div>
+            <div class="habit-row__result">
+                {% if habit.pk == error_habit_id and entry_errors %}<div class="form-alert" role="alert">{{ entry_errors }}</div>{% endif %}
                 {% if habit.today_entries %}
-                <span>{{ habit.today_entries.0.value }}</span>
-                <div class="status-chip status-chip--success">logged</div>
+                {% with entry=habit.today_entries.0 %}
+                <div class="habit-value">{{ entry.value }} <span>/ {{ habit.target_count }} {{ habit.unit }}</span></div>
+                {% if entry.value >= habit.target_count and entry.value > 0 %}<span class="status-chip status-chip--success">Target reached · logged</span>
+                {% elif entry.value > 0 %}<span class="status-chip status-chip--warning">Partial · logged</span>
+                {% else %}<span class="status-chip">Logged · no positive progress</span>{% endif %}
+                <a id="habit-action-{{ habit.pk }}" class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="Edit entry for {{ habit.name }}">Edit entry</a>
+                {% endwith %}
                 {% else %}
-                <form
-                    method="post"
-                    action="{% url 'habits:log-entry' habit.slug %}"
-                    class="dashboard-inline-action"
-                    hx-post="{% url 'habits:log-entry' habit.slug %}"
-                    hx-target="#dashboard-today-habits"
-                    hx-swap="outerHTML"
-                >
-                    {% csrf_token %}
-                    <input type="hidden" name="date" value="{{ today|date:'Y-m-d' }}">
-                    <input type="hidden" name="value" value="{{ habit.target_count }}">
-                    <input type="hidden" name="note" value="">
-                    <input type="hidden" name="source" value="dashboard">
-                    <button type="submit" class="button button--small">Log</button>
-                </form>
+                <span class="status-chip">Not logged</span>
+                <div class="habit-row__actions">
+                    <form method="post" action="{% url 'habits:log-entry' habit.slug %}" class="dashboard-inline-action" hx-post="{% url 'habits:log-entry' habit.slug %}" hx-target="#dashboard-today-habits" hx-swap="outerHTML" hx-disabled-elt="find button">
+                        {% csrf_token %}
+                        <input type="hidden" name="date" value="{{ today|date:'Y-m-d' }}"><input type="hidden" name="value" value="{{ habit.target_count }}"><input type="hidden" name="note" value=""><input type="hidden" name="source" value="dashboard">
+                        <button id="habit-action-{{ habit.pk }}" type="submit" class="button button--small" aria-label="Log target for {{ habit.name }}">Log target</button>
+                    </form>
+                    <a class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="Enter amount for {{ habit.name }}">Enter amount</a>
+                </div>
                 {% endif %}
             </div>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <div class="empty-state empty-state--compact">
-        <strong>No active habits yet.</strong>
-        <p>Create a small daily habit to make the dashboard useful.</p>
-        <a class="button button--small" href="{% url 'habits:create' %}">Create habit</a>
-    </div>
+    <div class="empty-state empty-state--compact"><strong>No active habits yet.</strong><p>Start with one small habit to build your daily routine.</p><a class="button" href="{% url 'habits:create' %}">Create habit</a></div>
     {% endif %}
 </section>

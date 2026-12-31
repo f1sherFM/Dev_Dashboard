@@ -1,29 +1,15 @@
-<aside id="daily-progress" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="today-panel">
-        <div class="today-panel__top">
-            <span>Daily progress</span>
-            <strong>{{ daily_completion_percent }}%</strong>
-            <div class="progress-bar" aria-label="Habit completion">
-                <span style="width: {{ daily_completion_percent }}%"></span>
-            </div>
-        </div>
-        <div class="metric-row">
-            <div>
-                <strong>{{ completed_habits_count }}/{{ today_habits_count }}</strong>
-                <span>habits logged</span>
-            </div>
-            <div>
-                <strong>{{ attention_items|length }}</strong>
-                <span>attention</span>
-            </div>
-        </div>
-        <div class="metric-row">
-            <div>
-                <strong>{% if todays_review %}Done{% else %}Open{% endif %}</strong>
-                <span>review</span>
-            </div>
-            <div>
-                <strong>{{ active_project_count }}</strong>
-                <span>projects</span>
-            </div>
-        </div>
-    </aside>
+<section id="daily-progress" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="day-overview" aria-label="Daily progress" aria-live="polite">
+    <div class="day-overview__metric day-overview__progress">
+        <span class="metric-label">Habit progress</span>
+        {% if today_habits_count %}
+        <strong class="metric-value">{{ daily_completion_percent }}%</strong>
+        <progress value="{{ completed_habits_count }}" max="{{ today_habits_count }}" aria-label="Habits with positive entries">{{ daily_completion_percent }}%</progress>
+        <span class="metric-caption">{{ completed_habits_count }} of {{ today_habits_count }} habits with positive entries</span>
+        {% else %}
+        <strong class="metric-value">—</strong><span class="metric-caption">No active habits</span>
+        {% endif %}
+    </div>
+    <div class="day-overview__metric"><span class="metric-label">Target reached</span><strong class="metric-value">{{ target_habits_count }}<small> / {{ today_habits_count }}</small></strong><span class="metric-caption">Daily targets met</span></div>
+    <div class="day-overview__metric"><span class="metric-label">Reflection</span><strong class="metric-value metric-value--text">{% if todays_review %}Saved{% else %}Open{% endif %}</strong><a href="{% url 'reviews:today' %}">{% if todays_review %}Edit review{% else %}Write review{% endif %} <span aria-hidden="true">→</span></a></div>
+    <div class="day-overview__metric"><span class="metric-label">Projects</span><strong class="metric-value">{{ active_project_count }}</strong><a href="{% url 'projects_overview:list' %}">Open projects <span aria-hidden="true">→</span></a></div>
+</section>

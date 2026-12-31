@@ -17,7 +17,7 @@ from django.utils.dateparse import parse_datetime
 
 from core.report_dates import FIRST_WEEK, LAST_WEEK
 from goals.models import Goal
-from habits.models import Habit
+from habits.models import Habit, HabitEntry
 from habits.selectors import get_today_habits
 from projects_overview.models import ProjectSnapshot
 from reviews.models import DailyReview
@@ -365,13 +365,27 @@ def get_weekly_summary(reference_date=None):
     habits_completed_multiple_times = [habit for habit in habits if habit.weekly_completion_count >= 2]
     total_weekly_habit_completions = sum(habit.weekly_completion_count for habit in habits)
 
-    reviews_this_week = DailyReview.objects.filter(date__range=(week_start, week_end)).order_by("date")
-    review_averages = reviews_this_week.aggregate(
+    review_query = DailyReview.objects.filter(date__range=(week_start, week_end)).order_by("date")
+    review_averages = review_query.aggregate(
         overall_score_avg=Avg("overall_score"),
         energy_level_avg=Avg("energy_level"),
         focus_score_avg=Avg("focus_score"),
     )
 
+    reviews_this_week = list(review_query)
+    review_days = {review.date for review in reviews_this_week}
+    habit_days = {
+        row["date"]: row
+        for row in HabitEntry.objects.filter(date__range=(week_start, week_end))
+        .values("date").annotate(entries=Count("pk"), positive=Count("pk", filter=Q(value__gt=0)))
+        .order_by("date")
+    }
+    week_days = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        row = habit_days.get(day, {})
+        week_days.append({"date": day, "entries": row.get("entries", 0), "positive": row.get("positive", 0),
+                          "reviewed": day in review_days, "is_today": day == timezone.localdate()})
     active_goals = Goal.objects.filter(status="active", is_archived=False).order_by("deadline", "-created_at")
     goals_completed_this_week = Goal.objects.filter(completed_at__date__range=(week_start, week_end)).order_by(
         "-completed_at"
@@ -404,7 +418,8 @@ def get_weekly_summary(reference_date=None):
         "habits_with_no_completions": habits_with_no_completions,
         "habits_completed_multiple_times": habits_completed_multiple_times,
         "total_weekly_habit_completions": total_weekly_habit_completions,
-        "review_count": reviews_this_week.count(),
+        "review_count": len(reviews_this_week),
+        "week_days": week_days,
         "review_dates": [review.date for review in reviews_this_week],
         "review_averages": review_averages,
         "weekly_reflection": weekly_reflection,
@@ -419,6 +434,9 @@ def get_weekly_summary(reference_date=None):
 
 def get_daily_widgets(*, today):
     today_habits = get_today_habits(today)
+    # Show actionable missing entries before recorded ones. Keep stable name order
+    # within each group; daily logging should not require hunting down the button.
+    today_habits.sort(key=lambda habit: bool(habit.today_entries))
     goals = Goal.objects.filter(status="active", is_archived=False).order_by(
         F("deadline").asc(nulls_last=True), "-created_at", "pk",
     )
@@ -436,8 +454,8 @@ def get_daily_widgets(*, today):
             {
                 "title": "Log today's habits",
                 "description": f"{len(habits_needing_log)} habit(s) still need an entry.",
-                "action_label": "Open habits",
-                "action_url": reverse("habits:list"),
+                "action_label": "Go to habits",
+                "action_url": f"{reverse('dashboard:home')}#dashboard-today-habits",
             }
         )
 
@@ -456,8 +474,8 @@ def get_daily_widgets(*, today):
             {
                 "title": "Check goal deadlines",
                 "description": f"{urgent_goal.title} is the nearest active goal with a deadline.",
-                "action_label": "View goals",
-                "action_url": reverse("goals:list"),
+                "action_label": "View goal",
+                "action_url": reverse("goals:detail", args=[urgent_goal.slug]),
             }
         )
 
@@ -466,18 +484,23 @@ def get_daily_widgets(*, today):
             {
                 "title": "Set the next step",
                 "description": f"{missing_step.name} is active but missing a clear next step.",
-                "action_label": "Open projects",
-                "action_url": reverse("projects_overview:list"),
+                "action_label": "View project",
+                "action_url": reverse("projects_overview:detail", args=[missing_step.slug]),
             }
         )
 
     completed = sum(1 for habit in today_habits if habit.today_entries and habit.today_entries[0].value > 0)
+    targets_reached = sum(
+        1 for habit in today_habits if habit.today_entries
+        and habit.today_entries[0].value > 0 and habit.today_entries[0].value >= habit.target_count
+    )
     return {
         "today": today,
         "today_habits": today_habits,
         "habits_needing_log": habits_needing_log,
         "today_habits_count": len(today_habits),
         "completed_habits_count": completed,
+        "target_habits_count": targets_reached,
         "todays_review": todays_review,
         "top_active_goals": top_active_goals,
         "active_projects": active_projects,

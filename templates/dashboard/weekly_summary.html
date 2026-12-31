@@ -3,58 +3,36 @@
 {% block title %}Weekly Summary | Dev Dashboard{% endblock %}
 
 {% block content %}
-<section class="week-nav">
-    {% if previous_week_url %}<a class="week-nav__link" href="{{ previous_week_url }}">Previous week</a>{% endif %}
-    <div class="week-nav__center">
-        <strong>{{ week_start }} to {{ week_end }}</strong>
-        <span class="muted">{{ week_label|title }}</span>
-    </div>
-    {% if next_week_url %}<a class="week-nav__link" href="{{ next_week_url }}">Next week</a>{% endif %}
+<section class="page-header">
+    <div><p class="eyebrow">Weekly Summary · {{ week_label|title }}</p><h1>{{ week_start|date:"M j" }} – {{ week_end|date:"M j, Y" }}</h1><p class="lead">{{ week_start }} to {{ week_end }}</p></div>
+    <nav class="week-controls" aria-label="Select week">
+        {% if previous_week_url %}<a class="button button--ghost" href="{{ previous_week_url }}">← Previous week</a>{% endif %}
+        {% if not is_current_week %}<a class="button button--secondary" href="{{ current_week_url }}">Back to current week</a>{% endif %}
+        {% if next_week_url %}<a class="button button--ghost" href="{{ next_week_url }}">Next week →</a>{% endif %}
+    </nav>
 </section>
-
-{% if not is_current_week %}
-<section class="card dashboard-card dashboard-week-status">
-    <p><strong>You are viewing {{ week_start|date:"M j" }}-{{ week_end|date:"j" }} ({{ week_label }}).</strong></p>
-    <div class="actions">
-        <a class="button" href="{{ current_week_url }}">Back to current week</a>
-    </div>
+<section class="day-overview weekly-overview" aria-label="Selected week totals">
+    <div class="day-overview__metric"><span class="metric-label">Habit completions</span><strong class="metric-value">{{ total_weekly_habit_completions }}</strong><span class="metric-caption">Positive entries</span></div>
+    <div class="day-overview__metric"><span class="metric-label">Reviews</span><strong class="metric-value">{{ review_count }}<small> / 7</small></strong><span class="metric-caption">Days reviewed</span></div>
+    <div class="day-overview__metric"><span class="metric-label">Goals completed</span><strong class="metric-value">{{ goals_completed_this_week|length }}</strong><span class="metric-caption">During this week</span></div>
+    <div class="day-overview__metric"><span class="metric-label">Active projects</span><strong class="metric-value">{{ active_projects|length }}</strong><span class="metric-caption">Current snapshot</span></div>
 </section>
-{% endif %}
-
-<section class="dashboard-hero">
-    <div class="dashboard-hero__copy">
-        <p class="eyebrow">Weekly Summary</p>
-        <h1>{{ week_start }} to {{ week_end }}</h1>
-        <p class="lead">A calm weekly readout across habits, reviews, goals, active projects, and structured reflection.</p>
-        <div class="actions">
-            <a class="button" href="{% url 'dashboard:home' %}">Back to dashboard</a>
-            <a class="button" href="{% url 'habits:list' %}">Open habits</a>
-        </div>
-    </div>
-    <div class="dashboard-summary">
-        <div class="summary-tile">
-            <strong>{{ total_weekly_habit_completions }}</strong>
-            <span>habit completions</span>
-        </div>
-        <div class="summary-tile">
-            <strong>{{ review_count }}</strong>
-            <span>reviews this week</span>
-        </div>
-        <div class="summary-tile">
-            <strong>{{ goals_completed_this_week|length }}</strong>
-            <span>goals completed</span>
-        </div>
-        <div class="summary-tile">
-            <strong>{{ active_projects|length }}</strong>
-            <span>active projects</span>
-        </div>
-    </div>
+<section class="card dashboard-card week-activity" aria-labelledby="week-activity-title">
+    <header class="dashboard-card__header"><div><h2 id="week-activity-title">Daily rhythm</h2><p class="section-caption">Activity in selected week · Positive habit entries / all logged entries</p></div></header>
+    <ol class="week-days">
+        {% for day in week_days %}
+        <li class="week-day{% if day.is_today %} week-day--current{% endif %}" {% if day.is_today %}aria-current="date"{% endif %}>
+            <span class="week-day__label">{{ day.date|date:"D" }} <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"M j" }}</time></span>
+            {% if day.entries %}<strong>{{ day.positive }} <small>/ {{ day.entries }}</small></strong><span>Habit entries</span>{% else %}<strong>—</strong><span>No habit entries</span>{% endif %}
+            <span class="status-chip {% if day.reviewed %}status-chip--success{% endif %}">{% if day.reviewed %}Review saved{% else %}No review{% endif %}</span>
+        </li>
+        {% endfor %}
+    </ol>
 </section>
-
 <section class="dashboard-grid dashboard-grid--weekly">
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>This week at a glance</h2>
+            <h2>Week at a glance</h2>
             {% if not is_current_week %}
             <a href="{{ current_week_url }}">Current week</a>
             {% endif %}
@@ -69,11 +47,11 @@
                 <div class="dashboard-state"><span>{{ goals_completed_this_week|length }}</span></div>
             </li>
             <li class="compact-list__item">
-                <div><strong>Near deadlines</strong></div>
+                <div><strong>Current goals due this week</strong></div>
                 <div class="dashboard-state"><span>{{ goals_near_deadline|length }}</span></div>
             </li>
             <li class="compact-list__item">
-                <div><strong>Stale projects</strong></div>
+                <div><strong>Current projects stale at week start</strong></div>
                 <div class="dashboard-state"><span>{{ stale_projects|length }}</span></div>
             </li>
         </ul>
@@ -150,13 +128,13 @@
             <h2>Goals</h2>
             <a href="{% url 'goals:list' %}">All goals</a>
         </div>
-        <p><strong>Active goals:</strong> {{ active_goals|length }}</p>
+        <p><strong>Currently active goals:</strong> {{ active_goals|length }}</p>
         {% if goals_completed_this_week %}
         <p class="goal-meta"><strong>Completed this week:</strong></p>
         <ul class="compact-list">
             {% for goal in goals_completed_this_week %}
             <li class="compact-list__item compact-list__item--stacked">
-                <strong>{{ goal.title }}</strong>
+                <a href="{% url 'goals:detail' goal.slug %}"><strong>{{ goal.title }}</strong></a>
                 <div class="goal-meta">{{ goal.completed_at|date:"Y-m-d H:i" }}</div>
             </li>
             {% endfor %}
@@ -165,11 +143,11 @@
         <p class="goal-meta">No goals were completed this week.</p>
         {% endif %}
         {% if goals_near_deadline %}
-        <p class="goal-meta"><strong>Near deadline:</strong></p>
+        <p class="goal-meta"><strong>Current goals due during selected week:</strong></p>
         <ul class="compact-list">
             {% for goal in goals_near_deadline %}
             <li class="compact-list__item compact-list__item--stacked">
-                <strong>{{ goal.title }}</strong>
+                <a href="{% url 'goals:detail' goal.slug %}"><strong>{{ goal.title }}</strong></a>
                 <div class="goal-meta">Deadline: {{ goal.deadline }}</div>
             </li>
             {% endfor %}
@@ -182,14 +160,14 @@
 
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Projects</h2>
+            <h2>Current projects</h2>
             <a href="{% url 'projects_overview:list' %}">All projects</a>
         </div>
         {% if active_projects %}
         <ul class="compact-list">
             {% for project in active_projects %}
             <li class="compact-list__item compact-list__item--stacked">
-                <strong>{{ project.name }}</strong>
+                <a href="{% url 'projects_overview:detail' project.slug %}"><strong>{{ project.name }}</strong></a>
                 {% if project.current_focus %}
                 <div><strong>Focus:</strong> {{ project.current_focus|truncatechars:120 }}</div>
                 {% endif %}
@@ -206,9 +184,9 @@
         <p>No active projects to summarize.</p>
         {% endif %}
         {% if stale_projects %}
-        <p class="goal-meta"><strong>Potentially stale:</strong> {% for project in stale_projects %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="goal-meta"><strong>Potentially stale relative to selected week:</strong> {% for project in stale_projects %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         {% else %}
-        <p class="goal-meta">All active projects have been updated recently.</p>
+        <p class="goal-meta">No current active project has a recorded update more than 14 days before this week.</p>
         {% endif %}
         <div class="actions">
             <a href="{% url 'projects_overview:list' %}">Open projects overview</a>

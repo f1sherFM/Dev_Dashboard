@@ -1,0 +1,9 @@
+<form method="get" class="list-filters" role="search" aria-label="Filter {{ collection_name }}">
+    <div class="filter-field"><label for="filter-query">Search {{ collection_name }}</label><input type="search" id="filter-query" name="q" value="{{ filter_query }}" maxlength="255" placeholder="Search by name or text"></div>
+    <div class="filter-field"><label for="filter-state">State</label><select id="filter-state" name="state">
+        <option value="">All</option>{% for value, label in filter_choices %}<option value="{{ value }}" {% if value == filter_state %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <button class="button" type="submit">Apply filters</button>
+    {% if is_filtered %}<a class="button button--ghost" href="{{ reset_url }}">Clear filters</a>{% endif %}
+</form>
+<p class="result-count">{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}{{ singular_name }}{% else %}{{ collection_name }}{% endif %}{% if is_filtered %} matching your filters{% endif %}</p>

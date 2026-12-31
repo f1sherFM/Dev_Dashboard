@@ -2,9 +2,9 @@
 <section class="ecosystem-panel" aria-labelledby="ecosystem-panel-title">
     <div class="ecosystem-panel__header">
         <div>
-            <p class="eyebrow">Local ecosystem</p>
-            <h2 id="ecosystem-panel-title">NANDE service center</h2>
-            <p class="lead">Jump between local services and see whether the workspace is live.</p>
+            <p class="eyebrow">Connected workspace</p>
+            <h2 id="ecosystem-panel-title">Ecosystem status</h2>
+            <p class="lead">Health checked {{ ecosystem_service_panel.checked_at|date:"H:i, M j" }}. Service access is independent.</p>
         </div>
         <div class="ecosystem-panel__status {% if ecosystem_service_panel.all_healthy %}ecosystem-panel__status--ok{% endif %}">
             <strong>{{ ecosystem_service_panel.healthy_count }}/{{ ecosystem_service_panel.total_count }}</strong>
@@ -21,7 +21,7 @@
                     <h3>{{ service.role }}</h3>
                 </div>
                 {% if service.is_current %}
-                    <span class="status-chip status-chip--success">Current</span>
+                    <span class="status-chip">Current</span>
                 {% endif %}
             </div>
             <p>{{ service.description }}</p>
@@ -66,6 +66,11 @@
                     {% endfor %}
                 </ul>
             </div>
+            {% endif %}
+            {% if user.is_authenticated and service.summary.links %}
+            <ul class="service-links" aria-label="{{ service.label }} shortcuts">
+                {% for link in service.summary.links %}{% if link.url %}<li><a href="{{ link.url }}">{{ link.label }} <span aria-hidden="true">→</span></a></li>{% endif %}{% endfor %}
+            </ul>
             {% endif %}
             <div class="actions">
                 <a class="button button--small {% if not service.is_current %}button--ghost{% endif %}" href="{{ service.url }}">

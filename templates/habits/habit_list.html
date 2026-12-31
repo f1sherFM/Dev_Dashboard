@@ -13,6 +13,7 @@
         <a class="button" href="{% url 'habits:create' %}">Create habit</a>
     </div>
 
+    {% include "includes/list_filters.html" with collection_name="habits" singular_name="habit" %}
     {% if habits %}
     <ul class="item-grid">
         {% for habit in habits %}
@@ -26,7 +27,7 @@
             {% if habit.description %}
             <p>{{ habit.description|truncatechars:180 }}</p>
             {% endif %}
-            {% with latest_entry=habit.entries.all.0 %}
+            {% with latest_entry=habit.latest_entries.0 %}
                 {% if latest_entry %}
                 <p><strong>Latest:</strong> {{ latest_entry.date }} -> {{ latest_entry.value }}</p>
                 {% endif %}
@@ -37,6 +38,9 @@
         </li>
         {% endfor %}
     </ul>
+    {% include "includes/list_pagination.html" %}
+    {% elif is_filtered %}
+    <div class="card empty-state"><strong>No matching results.</strong><p>Try a shorter query or clear the selected state.</p><a class="button button--ghost" href="{{ reset_url }}">Clear filters</a></div>
     {% else %}
     <div class="card empty-state">
         <strong>No habits yet.</strong>

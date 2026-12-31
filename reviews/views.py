@@ -11,11 +11,11 @@ from .selectors import get_review_by_date, get_reviews_for_history, get_weekly_r
 from .services import create_or_update_review, create_or_update_weekly_reflection
 
 
-def _render_today_review_block(request, *, form, review, today):
+def _render_today_review_block(request, *, form, review, today, target, saved):
     return render(
         request,
         "reviews/partials/_today_review_block.html",
-        {"form": form, "review": review, "today": today},
+        {"form": form, "review": review, "today": today, "target": target, "saved": saved},
     )
 
 
@@ -32,19 +32,21 @@ def today_review_view(request):
             pass
     review = get_review_by_date(target).first()
     form = DailyReviewForm(request.POST if request.method == "POST" else None, instance=review, initial={"date": today})
+    saved = False
     if request.method == "POST" and form.is_valid():
+        saved = True
         review = create_or_update_review(**form.cleaned_data)
         form = DailyReviewForm(instance=review)
     elif request.method == "POST" and review is not None:
         review.refresh_from_db()  # Bound ModelForms can mutate even on failed validation.
 
     if request.headers.get("HX-Request") == "true":
-        return _render_today_review_block(request, form=form, review=review, today=today)
+        return _render_today_review_block(request, form=form, review=review, today=today, target=target, saved=saved)
 
     return render(
         request,
         "reviews/today_review.html",
-        {"form": form, "review": review, "today": today},
+        {"form": form, "review": review, "today": today, "target": target, "saved": saved},
     )
 
 

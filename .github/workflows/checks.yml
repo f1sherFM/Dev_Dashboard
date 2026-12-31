@@ -76,3 +76,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save htmx.org@2.0.4
       - run: python scripts/browser_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"
+      - run: python scripts/workbench_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"

@@ -1,6 +1,6 @@
 <section class="card dashboard-card">
     <div class="actions dashboard-card__header">
-        <h2>Top active goals</h2>
+        <h2>Active goals</h2>
         <a href="{% url 'goals:list' %}">All goals</a>
     </div>
 
@@ -11,7 +11,7 @@
             <a href="{% url 'goals:detail' goal.slug %}"><strong>{{ goal.title }}</strong></a>
             <div class="goal-meta">
                 {{ goal.get_priority_display }} priority
-                {% if goal.deadline %}| Deadline: {{ goal.deadline }}{% endif %}
+                {% if goal.deadline %}· <span class="{% if goal.deadline < today %}due-over{% endif %}">{% if goal.deadline < today %}Overdue{% elif goal.deadline == today %}Due today{% else %}Due {{ goal.deadline|date:"M j" }}{% endif %}</span>{% endif %}
             </div>
             {% if goal.description %}
             <div>{{ goal.description|truncatechars:110 }}</div>

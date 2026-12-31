@@ -21,7 +21,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 @contextmanager
-def local_site():
+def local_site(extra_fixture=""):
     with tempfile.TemporaryDirectory() as tmp:
         password = secrets.token_urlsafe(24)
         env = {
@@ -40,6 +40,8 @@ def local_site():
         fixture = ("import os; from django.contrib.auth.models import User; from habits.models import Habit; "
                    "User.objects.create_user(username='tester',password=os.environ['FIXTURE_PASSWORD']); "
                    "[Habit.objects.create(name=key,slug=key) for key in ('one','two','three')]")
+        if extra_fixture:
+            fixture += "; " + extra_fixture
         subprocess.run(manage + ["shell", "-c", fixture], env=env, check=True, stdout=subprocess.DEVNULL)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
