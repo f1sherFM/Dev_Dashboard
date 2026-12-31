@@ -1,454 +1,206 @@
-# Dev Dashboard
+# Dev Dashboard · NANDE Workbench 2.0
 
-Dev Dashboard is a personal operating system for a developer.
+**Personal command center for a developer.** A calm place to decide what matters today, build daily discipline, reflect on progress, and keep personal projects moving.
 
-It is designed to answer a small set of practical daily questions:
+**English** · [Русский](README.ru.md) | [Quick start](#quick-start) · [Architecture](#architecture) · [Integration](#nande-ecosystem) · [Testing](#testing)
 
-- What are my current important goals?
-- What habits did I complete today?
-- Did I review my day?
-- Which personal projects are active right now?
+`Python 3.12 / 3.14` · `Django 5.2` · `HTMX 2.0.4` · `SQLite / PostgreSQL` · `Docker`
 
-The project is intentionally built as a serious personal tool and as a backend-focused portfolio project. The goal is not to build an all-in-one life platform on day one. The goal is to build a stable, useful core that is easy to extend later.
+![English Today workbench with habit progress, review status and active goals](docs/screenshots/workbench-today-en.webp)
 
-## Product Vision
+<sub>Workbench 2.0, desktop · English interface · synthetic demonstration data.</sub>
 
-Dev Dashboard combines a few essential workflows into one calm daily workspace:
+## Why Dev Dashboard?
 
-- goals for medium- and long-term direction
-- habits for daily discipline
-- reviews for reflection and course correction
-- project snapshots for lightweight project monitoring
-- a homepage that aggregates the current state of the system
+Dev Dashboard follows a deliberately small, single-owner daily loop: plan, act, record, reflect, repeat. It is the **Home** application in the NANDE ecosystem. It is not a collaborative task manager, a calendar, or a full analytics platform. It keeps goals, habits, daily reviews and personal project snapshots together without turning each of them into another inbox.
 
-This is still a single-user product line. Multi-user support remains intentionally out of scope for the current version.
+## What you can do
 
-## Current Features
+| Workflow | Available today |
+| --- | --- |
+| Today | Dated overview, habit progress and target attainment, review status, active goals, project pulse and an actionable focus queue. |
+| Habits | Create habits with targets and units; log one entry per habit/date, distinguish missing/zero/partial/target-reached states, amend the amount and note, see streaks and weekly completion. |
+| Daily reflection | Record mood, energy, focus, overall score, wins, problems, lessons and tomorrow's plan; update an existing review or inspect earlier dates. |
+| Weekly reflection | Navigate actual calendar weeks; inspect daily habit and review coverage, completion totals, near-deadline goals and current project focus. Missing records are not presented as zero progress. |
+| Goals | Track type, priority, deadline and lifecycle; completion dates and archive state; search, filter and browse paginated records. |
+| Projects | Lightweight snapshots of current focus, next step, status and optional repository/demo links; search, filter and pagination. Detailed task execution belongs in Team Task Manager. |
+| Ecosystem | View independently checked service health/readiness and configured summaries; jump to the other NANDE applications without sharing authentication. |
 
-The current release includes:
+## Interface
 
-- owner-only authentication with login, logout, and profile page
-- goal management
-- habit management and daily habit entry logging
-- lightweight habit progress layer:
-  - current streak
-  - last completed date
-  - weekly completion count
-- daily review creation and history
-- project snapshot tracking
-- dashboard homepage aggregation
-- weekly summary page as a cross-domain read layer
-- NANDE health/readiness and authenticated service summaries on the homepage
-- selective HTMX enhancements for high-frequency daily actions
+Workbench 2.0 puts the daily work first. On desktop, an action-oriented habit/focus area sits beside reviews, goals and projects; on narrow screens the layout collapses into one accessible column. Frequently used actions update targeted fragments with HTMX, while normal browser forms and links remain available without JavaScript.
 
-Still out of scope:
+![English weekly summary with actual day-by-day habit and review coverage](docs/screenshots/workbench-weekly-en.webp)
 
-- charts and analytics
-- advanced streak analytics
-- AI summaries
-- reminders and notifications
-- third-party integrations
-- calendar sync
-- writing data back to other ecosystem services
+<sub>Weekly summary · real seven-day reflection, with current goal and project context.</sub>
 
-## Tech Stack
+| Russian desktop | English mobile |
+| --- | --- |
+| ![Russian Today page](docs/screenshots/workbench-today-ru.webp) | ![Mobile Today page in English](docs/screenshots/workbench-mobile-en.webp) |
 
-- Python 3.12 (Docker) and 3.14 (both covered by CI)
-- Django 5.2
-- Django Templates
-- HTMX
-- SQLite for local development
-- PostgreSQL in production via `DATABASE_URL`
+Switch **RU / EN** in the top navigation. One server-rendered application serves both languages, with language preference retained on a revisit and passed via navigation to configured NANDE apps. User-authored titles, descriptions, units and notes remain exactly as entered. Persisted enums and integration payloads are not translated. See the [localization guide](docs/localization.md) and [shared design system](docs/design-system.md).
 
-The frontend stays server-rendered. HTMX is used only where it reduces friction for repeated daily actions.
+<sub>All screenshots are real captures from disposable synthetic test data; they are illustrative, not live personal records.</sub>
 
-## Why This Architecture
+## Quick start
 
-The architecture is intentionally conservative.
+Use Python 3.12 or 3.14 and Git. The commands below target the `dev/2.0` Workbench branch and use the local development example, not production settings.
 
-The project favors explicit Django app boundaries, simple models, and thin HTTP layers. That keeps domain behavior testable, prevents business logic from leaking into templates, and makes later expansion safer.
+### 1. Install
 
-Core architectural choices:
-
-- writes go through `services.py`
-- read-heavy queries and aggregations go through `selectors.py`
-- views stay thin
-- forms stay thin
-- templates do not contain business logic
-- dashboard acts as a read layer, not as a separate domain
-
-This structure was chosen because it scales better than putting everything into models or views, but it is still lightweight enough for an MVP.
-
-## Services / Selectors Pattern
-
-The project uses a simple service-selector split.
-
-### Services
-
-Services handle state changes and business workflows.
-
-Examples:
-
-- `goals/services.py`
-- `habits/services.py`
-- `reviews/services.py`
-- `projects_overview/services.py`
-
-Typical responsibilities:
-
-- create and update domain objects
-- generate immutable slugs
-- enforce workflow rules such as `completed_at` behavior
-- wrap multi-step writes in `transaction.atomic()` where appropriate
-
-### Selectors
-
-Selectors handle query logic and aggregation.
-
-Examples:
-
-- `goals/selectors.py`
-- `habits/selectors.py`
-- `reviews/selectors.py`
-- `projects_overview/selectors.py`
-- `dashboard/selectors.py`
-
-Typical responsibilities:
-
-- list filtering
-- lookup helpers
-- recent-entry retrieval
-- homepage aggregation across apps
-
-This split keeps the read model and write model clear, which improves testing and reduces duplication across views.
-
-## HTMX Strategy
-
-HTMX is used selectively, not as the primary architecture.
-
-Current HTMX use cases:
-
-- habit logging without a full page reload
-- today review save-and-refresh flow
-- small block refreshes that improve daily mobile usage
-
-Why this approach:
-
-- it reduces friction for repeated daily actions
-- it preserves a simple server-rendered architecture
-- it avoids adding a frontend framework for a problem Django already solves well
-
-## Database Strategy
-
-The project uses a pragmatic database strategy:
-
-- local development defaults to SQLite
-- production uses PostgreSQL when `DATABASE_URL` is provided
-
-This is configured in Django settings as:
-
-- `DATABASE_URL` present -> parse and use PostgreSQL
-- otherwise -> use local `db.sqlite3`
-
-Why this approach:
-
-- SQLite keeps local setup fast and simple
-- PostgreSQL remains available for deployment realism
-- the MVP avoids PostgreSQL-only model features, which keeps the application portable
-
-## Project Structure
-
-```text
-Dev Dashboard/
-|-- accounts/
-|-- api/
-|-- config/
-|-- core/
-|-- dashboard/
-|-- goals/
-|-- habits/
-|-- projects_overview/
-|-- reviews/
-|-- static/
-|-- templates/
-|-- .env.example
-|-- manage.py
-|-- README.md
-`-- requirements.txt
-```
-
-App responsibilities:
-
-- `accounts`: auth and profile
-- `goals`: meaningful objectives and lifecycle management
-- `habits`: habits and daily entry logging
-- `reviews`: daily reflections
-- `projects_overview`: high-level project monitoring
-- `dashboard`: aggregated homepage read layer
-- `api`: reserved for future integrations
-- `core`: shared utilities only
-
-## Domain Overview
-
-### Profile
-
-Uses Django `User` plus a minimal `Profile`.
-
-### Goal
-
-Represents meaningful objectives with:
-
-- immutable auto-generated slug
-- type, status, and priority choices
-- deadline support
-- completion tracking through `completed_at`
-- archive flag for lifecycle management
-
-### Habit
-
-Represents repeatable behavior with:
-
-- immutable auto-generated slug
-- frequency, target count, and unit
-- active/inactive state
-
-### HabitEntry
-
-Tracks habit completion by day using a simple integer `value`.
-
-Examples:
-
-- `1` for done
-- `0` for not done
-- higher values for count-based habits
-
-Database rule:
-
-- one `HabitEntry` per habit per date
-
-### DailyReview
-
-Represents a daily reflection with:
-
-- one review per date
-- mood, energy, focus, overall score
-- wins, problems, lessons, tomorrow plan
-
-### ProjectSnapshot
-
-Represents a high-level project monitor with:
-
-- immutable auto-generated slug
-- practical status choices
-- `current_focus`
-- `next_step`
-- optional repo/demo URLs
-
-This is intentionally not a task manager.
-
-## Dashboard Homepage
-
-The homepage aggregates the information needed most often during the day:
-
-- today's habits
-- today's review state
-- top active goals
-- active project snapshots
-
-The dashboard is designed to stay useful and uncluttered. It should be readable on desktop and comfortable on mobile.
-
-## Weekly Summary
-
-The weekly summary is a read-only reflection layer built on top of the existing core data.
-
-It aggregates:
-
-- weekly habit completion counts
-- habits with no completions during the week
-- review coverage and average scores
-- active goals, completed goals, and near-deadline goals
-- active project focus and next-step visibility
-
-It is intentionally not a reporting engine. The goal is to support weekly reflection, not build analytics for analytics' sake.
-
-## Setup
-
-### 1. Create a virtual environment
-
-```powershell
+```sh
+git clone --branch dev/2.0 https://github.com/f1sherFM/Dev_Dashboard.git
+cd Dev_Dashboard
 python -m venv .venv
+```
+
+Activate the virtual environment and copy the example configuration.
+
+<details>
+<summary>Linux / macOS</summary>
+
+```sh
+source .venv/bin/activate
+cp .env.example .env
+```
+</details>
+
+<details>
+<summary>Windows PowerShell</summary>
+
+```powershell
 .venv\Scripts\Activate.ps1
-```
-
-### 2. Install dependencies
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### 3. Create local environment variables
-
-```powershell
 Copy-Item .env.example .env
 ```
+</details>
 
-Update `.env` if needed:
+```sh
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+```
 
-```env
+### 2. Configure the owner
+
+Edit your local `.env` using [.env.example](.env.example). These are development-only example values:
+
+```dotenv
 DJANGO_ENV=development
 DEBUG=True
 SECRET_KEY=
 ALLOWED_HOSTS=127.0.0.1,localhost,testserver
 TIME_ZONE=Asia/Yekaterinburg
 DATABASE_URL=
+NANDE_OWNER_USERNAME=your-owner-username
 ```
 
-### 4. Run migrations
+Replace `your-owner-username` with the exact username created above. A single active account can be inferred when no owner is set; with multiple active accounts, sign-in fails closed until an owner is selected. Public registration is disabled. To change the owner, explicitly update the setting; sign in again after upgrading. Existing accounts/data are not automatically deleted.
 
-```powershell
-python manage.py migrate
+### 3. Run
+
+```sh
+python manage.py runserver 127.0.0.1:8101
 ```
 
-### 5. Provision the single workspace owner
+Open <http://127.0.0.1:8101/> and sign in. Administration is at <http://127.0.0.1:8101/admin/>. Port 8101 matches the example NANDE navigation. If you choose another host or port, update the configured Home and health URLs and any trusted CSRF origins accordingly.
 
-```powershell
-python manage.py createsuperuser
+SQLite is the local default. Supply an appropriate `DATABASE_URL` for PostgreSQL, including in production.
+
+## NANDE ecosystem
+
+Each application is independently deployable and has its own authentication boundaries. Dev Dashboard aggregates **read-only** health and summary information and presents validated shortcuts, rather than writing into other services.
+
+| Product | Responsibility | Default development address |
+| --- | --- | --- |
+| **Dev Dashboard** | Daily direction, discipline and reflection | `127.0.0.1:8101` |
+| [Knowledge System](https://github.com/f1sherFM/knowledge_System) | Private structured notebook and working knowledge | `127.0.0.1:8102` |
+| [Knowledge Base](https://github.com/f1sherFM/knowledge_base) | Reference library, reading and publishing | `127.0.0.1:8103` |
+| [Team Task Manager](https://github.com/f1sherFM/Team_Task_Manager) | Workspaces, projects and concrete task execution | `127.0.0.1:8104` |
+
+See [.env.example](.env.example) for navigation (`*_URL`), availability (`*_HEALTH_URL`), TTM readiness (`TASK_MANAGER_READINESS_URL`) and summary configuration (`*_SUMMARY_URL`). Health and summary are independent: an unconfigured service is not assumed to be online, a failed or incompatible response is not silently treated as a zero, and valid summaries remain available if another provider fails. Signed-out visitors see health status only.
+
+### Private summary access
+
+- `GET /healthz/` exposes non-sensitive status.
+- `GET /ecosystem/summary/` is private and requires `Authorization: Bearer …` matching the producer's `NANDE_SUMMARY_TOKEN`. An unconfigured producer returns 403; missing or incorrect bearer credentials return 401. Summary responses are not cacheable; browser login does not substitute for the token.
+- For a remote Home or Knowledge System summary, configure `DEV_DASHBOARD_SUMMARY_URL` / `KNOWLEDGE_SYSTEM_SUMMARY_URL` and matching `DEV_DASHBOARD_SUMMARY_TOKEN` / `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN` on the consumer. Each token matches its corresponding producer, not another application. Without remote Home configuration, the local owner-only read layer is used.
+- Send credentials only to trusted internal or HTTPS summary endpoints. Never put tokens in URLs or Git. No credentials are forwarded to health probes, Knowledge Base or TTM; redirects are not followed. Unauthenticated or failed providers can remain unavailable.
+- Test fixtures stub external responses. The screenshot data and local test results do not demonstrate production availability or deployment.
+
+## Architecture
+
+```text
+HTTP request → view / form → service (write) or selector (read)
+                                         ↓
+                                    Django ORM
+                                         ↓
+                                   SQLite or PostgreSQL
+
+Django templates ← rendered data → HTMX fragment or full HTML
 ```
 
-Set `NANDE_OWNER_USERNAME` to that account's exact username in the local
-environment. The application allows only this active account to sign in,
-including to Django admin. Existing installations with exactly one active
-account may omit this setting. If more than one active account exists and no
-owner is selected, authentication fails closed until an operator explicitly
-selects the intended owner. Existing accounts/data are not removed. Public
-registration is disabled even for a fresh database. Use the local management
-command for owner provisioning and sign in again after upgrading.
+The conservative service–selector split keeps workflow rules out of templates and aggregation out of write paths. App services handle state changes (including immutable slug and completion rules) and use `transaction.atomic()` for multi-step writes as appropriate. Selectors handle filtering, bounded lookups and cross-domain aggregation. The dashboard is a read layer, not a separate data domain.
 
-### NANDE service integration
+| App | Domain responsibility |
+| --- | --- |
+| `accounts` | Django user, minimal profile, owner-only admission |
+| `goals` | Goal lifecycle, priority, deadline and completion |
+| `habits` | Habit definitions and daily entries (unique habit/date) |
+| `reviews` | Structured daily reflection (unique date) |
+| `projects_overview` | High-level project snapshots |
+| `dashboard` | Today, weekly aggregation, presentation and integration selectors |
+| `core` / `config` | Shared utilities, ecosystem endpoints, settings and deployment |
+| `api` | Reserved space for future integrations |
 
-Health checks expose only status. The private ecosystem summary requires a
-service-specific `NANDE_SUMMARY_TOKEN`. Generate and distribute this secret
-outside Git. A missing configured token disables the summary (403); missing or
-incorrect bearer credentials receive 401. The endpoint sends no-store responses
-and browser login is not an alternative to its bearer credentials.
+Frontend templates are server-rendered by Django, with HTMX 2.0.4 and minimal JavaScript for focused enhancements. Gunicorn, WhiteNoise and PostgreSQL support container deployment. English is the source language; recorded Russian gettext catalogs are compiled and checked without system gettext tools.
 
-For an authenticated dashboard to fetch a remote Dev Dashboard or Knowledge
-System summary, explicitly configure the corresponding
-`DEV_DASHBOARD_SUMMARY_URL` / `KNOWLEDGE_SYSTEM_SUMMARY_URL` and
-`DEV_DASHBOARD_SUMMARY_TOKEN` / `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN`. Each
-consumer token must match the respective producer's token; do not share
-producer secrets between services. Use trusted internal endpoints or HTTPS;
-never put a token in a URL. No credentials are sent to health endpoints,
-Knowledge Base or Team Task Manager; redirects are not followed. Unconfigured
-local Dev Dashboard summaries use the local owner-only read layer. Signed-out
-visitors only see health status. A failed provider cannot prevent the others
-from displaying; an incompatible/unauthorized summary remains unavailable.
+## Deployment and upgrades
 
-The admin-record repair migrations preserve existing valid slugs and assign
-usable slugs to old blank or invalid ones. A completed legacy goal whose
-completion date was never recorded remains unknown, rather than receiving an
-invented historical timestamp. Review such records manually; new status
-transitions through admin track their completion date. Legacy records whose slug is
-literally `create` retain their IDs and edit/log URLs; their detail links use
-`detail/create/` within the corresponding module instead of shadowing its
-create form. Newly allocated slugs avoid the reserved segment.
+The default mode is `DJANGO_ENV=production`, which requires a unique, generated `SECRET_KEY` (50+ characters), explicit `ALLOWED_HOSTS`, and `DEBUG=False`. Never deploy the development `.env`. Configure `DATABASE_URL`, the owner and any summary tokens outside Git. Set `SECURE_PROXY_SSL_HEADER`, trusted origins, secure cookies, SSL redirect and HSTS only as appropriate for your trusted TLS proxy. Language cookies follow the session cookie secure setting. Back up the database before migrations, then verify the deployed services; a successful CI build is not a production deployment.
 
-### 6. Start the development server
+The entrypoint waits for the database, migrates, collects static files and starts Gunicorn. It uses `PORT` (1–65535; default 8000), also used by the internal liveness probe. With a prepared production-only `production.env` file:
 
-```powershell
-python manage.py runserver
+```sh
+docker build -t nande-dashboard .
+docker run --env-file production.env -e PORT=8765 -p 8765:8765 nande-dashboard
 ```
 
-Open:
+Only `/healthz/` is exempt from SSL redirect for internal liveness. Configure a persistent database; do not rely on an ephemeral container filesystem for production records.
 
-- `http://127.0.0.1:8000/`
-- `http://127.0.0.1:8000/admin/`
+Upgrade notes for older data: existing valid slugs are retained. The repair migration assigns usable slugs to invalid/blank legacy rows. Goals with an unknown historical completion date retain that unknown value; review such records manually. New admin status transitions track completion. Legacy `create` slugs preserve old record identity and edit/log URLs; details move to `detail/create/` to avoid shadowing the create form. Newly allocated slugs avoid the reserved segment.
 
-## Container / production
+## Testing
 
-The default mode is `DJANGO_ENV=production`: set a generated unique
-`SECRET_KEY` (50+ characters), explicit `ALLOWED_HOSTS` and `DEBUG=False`.
-For a local checkout use the example development env; for a disposable test
-process use `DJANGO_ENV=test`. Never deploy a development .env. With multiple
-active accounts set the owner explicitly as described above. Configure the
-database before rollout and back it up before migrations; entrypoint migrates
-and collects static files. Gunicorn and the loopback liveness probe share
-`PORT` (1–65535; default 8000). Publish the same container port, e.g.
-`docker run --env-file <production-env> -e PORT=8765 -p 8765:8765 <image>`.
-Set TLS/proxy and secure cookie settings for your trusted reverse proxy;
-only the non-sensitive /healthz/ endpoint is exempt from SSL redirect for
-the internal health check.
+With dependencies installed and a disposable test configuration, run these checks (`DJANGO_ENV=test`). Do not use a production database for tests.
 
-## Running Tests
-
-Run the workflow-oriented test suite:
-
-```powershell
-$env:DJANGO_ENV = "test"
-python manage.py test --noinput
-```
-
-Run Django system checks:
-
-```powershell
+```sh
 python manage.py check
 python manage.py makemigrations --check --dry-run
+python manage.py test --noinput
+python scripts/check_locales.py --audit-marked
+python scripts/check_dashboard_templates.py
 ```
 
-CI runs full discovery on SQLite and PostgreSQL 16, including core health and
-summary tests. External integrations are tested with stubbed responses, not
-deployed NANDE services. The container job checks actual HTTP readiness on
-both the default and an assigned port. The Chromium job uses the same pinned
-HTMX as the app and a disposable SQLite server; it submits forms twice,
-corrects validation errors, checks the focus queue and progress updates, and
-repeats habit logging with JavaScript disabled. Run `scripts/browser_smoke.py
---help` for the local entry point (install the browser extras used in CI first).
+Set `DJANGO_ENV=test` in the process environment (`export DJANGO_ENV=test` in a POSIX shell; `$env:DJANGO_ENV = "test"` in PowerShell) before running them.
 
-## Screenshots
+For browser checks, install Playwright and its Chromium browser, and supply a local HTMX 2.0.4 JavaScript file. The scripts use isolated synthetic data, exercise real HTMX and native HTML forms, and do not require a live account.
 
-### Dashboard Home
+```sh
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+npm install --prefix .venv/browser --no-save --ignore-scripts htmx.org@2.0.4
+python scripts/browser_smoke.py .venv/browser/node_modules/htmx.org/dist/htmx.min.js
+python scripts/workbench_smoke.py .venv/browser/node_modules/htmx.org/dist/htmx.min.js
+python scripts/i18n_smoke.py .venv/browser/node_modules/htmx.org/dist/htmx.min.js
+```
 
-![Dashboard home](docs/screenshots/dashboard-home.png)
+[GitHub Actions configuration](.github/workflows/checks.yml) checks Python 3.12 / 3.14 with SQLite and PostgreSQL 16, migrations, complete gettext catalogs and template literals, container HTTP liveness at standard and custom ports, and Chromium workflows including RU/EN language persistence, responsiveness, validation and native/HTMX writes.
 
-### Goals
+## Further documentation
 
-![Goals](docs/screenshots/goals.png)
+- [Workbench 2.0 decisions and verification](docs/workbench-2.0.md)
+- [NANDE design system](docs/design-system.md)
+- [English / Russian localization and catalog maintenance](docs/localization.md)
+- [Implementation plan](IMPLEMENTATION_PLAN.md) and [roadmap](ROADMAP.md) — historical planning context, not a promise of shipped features.
 
-### Habits
-
-![Habits](docs/screenshots/habits.png)
-
-### Today Review
-
-![Today review](docs/screenshots/today-review.png)
-
-### Project Overview
-
-![Project overview](docs/screenshots/projects-overview.png)
-
-### Weekly Summary
-
-![Weekly summary](docs/screenshots/weekly-summary.png)
-
-## Current Quality Focus
-
-This project prioritizes:
-
-- explicit architecture
-- clean domain boundaries
-- useful MVP behavior
-- low-friction daily interactions
-- test coverage around workflows and invariants
-
-It intentionally does not prioritize visual complexity or speculative features over maintainability.
-
-## Future Extensions
-
-Possible future work after the MVP:
-
-- streak analytics
-- deeper dashboards
-- third-party integrations
-- new ecosystem workflows
-
-Those are postponed intentionally until the current core proves itself in real use.
+Current scope deliberately excludes advanced charts and analytics, AI summaries, reminders/notifications, external third-party or calendar sync, SSO and cross-product writes. The next improvements should follow real owner feedback.
