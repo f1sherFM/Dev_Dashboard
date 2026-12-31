@@ -1,12 +1,13 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class ProjectStatus(models.TextChoices):
-    ACTIVE = "active", "Active"
-    PAUSED = "paused", "Paused"
-    ON_HOLD = "on_hold", "On hold"
-    DONE = "done", "Done"
+    ACTIVE = "active", _("Active")
+    PAUSED = "paused", _("Paused")
+    ON_HOLD = "on_hold", _("On hold")
+    DONE = "done", _("Done")
 
 
 class ProjectSnapshot(models.Model):
@@ -38,4 +39,4 @@ class ProjectSnapshot(models.Model):
         if not self._state.adding:
             original = ProjectSnapshot.objects.filter(pk=self.pk).values_list("slug", flat=True).first()
             if original and original != self.slug:
-                raise ValidationError({"slug": "Slug cannot be changed after creation."})
+                raise ValidationError({"slug": _("Slug cannot be changed after creation.")})

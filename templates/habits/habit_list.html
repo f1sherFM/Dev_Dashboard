@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load i18n dashboard_i18n %}
 
-{% block title %}Habits | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Habits | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="stack">
     <div class="page-header">
         <div>
-            <p class="eyebrow">Daily loop</p>
-            <h1>Habits</h1>
-            <p class="lead">Small repeatable actions that make the dashboard useful every day.</p>
+            <p class="eyebrow">{% translate "Daily loop" %}</p>
+            <h1>{% translate "Habits" %}</h1>
+            <p class="lead">{% translate "Small repeatable actions that make the dashboard useful every day." %}</p>
         </div>
-        <a class="button" href="{% url 'habits:create' %}">Create habit</a>
+        <a class="button" href="{% url 'habits:create' %}">{% translate "Create habit" %}</a>
     </div>
 
-    {% include "includes/list_filters.html" with collection_name="habits" singular_name="habit" %}
+    {% include "includes/list_filters.html" with collection_name="habits" search_label=_("Search habits") filter_label=_("Filter habits") %}
     {% if habits %}
     <ul class="item-grid">
         {% for habit in habits %}
@@ -21,31 +22,31 @@
             <h2><a href="{% url 'habits:detail' habit.slug %}">{{ habit.name }}</a></h2>
             <div class="chip-row">
                 <span class="status-chip">{{ habit.get_frequency_display }}</span>
-                <span class="status-chip">Target {{ habit.target_count }} {{ habit.unit }}</span>
-                <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:"Active,Inactive" }}</span>
+                <span class="status-chip">{% blocktranslate with count=habit.target_count unit=habit.unit|display_unit %}Target {{ count }} {{ unit }}{% endblocktranslate %}</span>
+                <span class="status-chip {% if habit.is_active %}status-chip--success{% endif %}">{{ habit.is_active|yesno:_("Active,Inactive") }}</span>
             </div>
             {% if habit.description %}
             <p>{{ habit.description|truncatechars:180 }}</p>
             {% endif %}
             {% with latest_entry=habit.latest_entries.0 %}
                 {% if latest_entry %}
-                <p><strong>Latest:</strong> {{ latest_entry.date }} -> {{ latest_entry.value }}</p>
+                <p><strong>{% translate "Latest:" %}</strong> {{ latest_entry.date }} -> {{ latest_entry.value }}</p>
                 {% endif %}
             {% endwith %}
             <div class="actions">
-                <a class="button button--small button--secondary" href="{% url 'habits:detail' habit.slug %}">Open</a>
+                <a class="button button--small button--secondary" href="{% url 'habits:detail' habit.slug %}">{% translate "Open" context "action" %}</a>
             </div>
         </li>
         {% endfor %}
     </ul>
     {% include "includes/list_pagination.html" %}
     {% elif is_filtered %}
-    <div class="card empty-state"><strong>No matching results.</strong><p>Try a shorter query or clear the selected state.</p><a class="button button--ghost" href="{{ reset_url }}">Clear filters</a></div>
+    <div class="card empty-state"><strong>{% translate "No matching results." %}</strong><p>{% translate "Try a shorter query or clear the selected state." %}</p><a class="button button--ghost" href="{{ reset_url }}">{% translate "Clear filters" %}</a></div>
     {% else %}
     <div class="card empty-state">
-        <strong>No habits yet.</strong>
-        <p>Create one lightweight habit and start logging from Home.</p>
-        <a class="button" href="{% url 'habits:create' %}">Create first habit</a>
+        <strong>{% translate "No habits yet." %}</strong>
+        <p>{% translate "Create one lightweight habit and start logging from Home." %}</p>
+        <a class="button" href="{% url 'habits:create' %}">{% translate "Create first habit" %}</a>
     </div>
     {% endif %}
 </section>

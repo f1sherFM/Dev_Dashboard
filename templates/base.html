@@ -1,37 +1,37 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ nande_language_code }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Dev Dashboard{% endblock %}</title>
+    <title>{% block title %}{% translate "Dev Dashboard" %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/nande.css' %}">
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 </head>
 <body>
-    <a class="nande-skip-link" href="#main-content">Skip to main content</a>
+    <a class="nande-skip-link" href="#main-content">{% translate "Skip to main content" %}</a>
     <div class="app-shell">
         {% include "includes/ecosystem_switcher.html" %}
-        <header class="side-nav" aria-label="NANDE Home navigation">
+        <header class="side-nav" aria-label="{% translate 'NANDE Home navigation' %}">
             <a class="brand" href="{% url 'dashboard:home' %}">
                 <span class="brand__mark" aria-hidden="true"></span>
                 <span>
-                    <span class="brand__name">NANDE Home</span>
-                    <span class="brand__subtitle">Personal workspace</span>
+                    <span class="brand__name">{% translate "NANDE Home" %}</span>
+                    <span class="brand__subtitle">{% translate "Personal workspace" %}</span>
                 </span>
             </a>
 
-            <nav class="site-nav" aria-label="Workspace">
+            <nav class="site-nav" aria-label="{% translate 'Workspace' %}">
                 {% if user.is_authenticated %}
-                <a href="{% url 'dashboard:home' %}" {% if request.resolver_match.app_name == "dashboard" and request.resolver_match.url_name == "home" %}aria-current="page"{% endif %}>Today</a>
-                <a href="{% url 'dashboard:weekly' %}" {% if request.resolver_match.app_name == "dashboard" and request.resolver_match.url_name == "weekly" %}aria-current="page"{% endif %}>Weekly</a>
-                <a href="{% url 'goals:list' %}" {% if request.resolver_match.app_name == "goals" %}aria-current="page"{% endif %}>Goals</a>
-                <a href="{% url 'habits:list' %}" {% if request.resolver_match.app_name == "habits" %}aria-current="page"{% endif %}>Habits</a>
-                <a href="{% url 'reviews:today' %}" {% if request.resolver_match.app_name == "reviews" %}aria-current="page"{% endif %}>Reviews</a>
-                <a href="{% url 'projects_overview:list' %}" {% if request.resolver_match.app_name == "projects_overview" %}aria-current="page"{% endif %}>Projects</a>
+                <a href="{% url 'dashboard:home' %}" {% if request.resolver_match.app_name == "dashboard" and request.resolver_match.url_name == "home" %}aria-current="page"{% endif %}>{% translate "Today" %}</a>
+                <a href="{% url 'dashboard:weekly' %}" {% if request.resolver_match.app_name == "dashboard" and request.resolver_match.url_name == "weekly" %}aria-current="page"{% endif %}>{% translate "Weekly" %}</a>
+                <a href="{% url 'goals:list' %}" {% if request.resolver_match.app_name == "goals" %}aria-current="page"{% endif %}>{% translate "Goals" %}</a>
+                <a href="{% url 'habits:list' %}" {% if request.resolver_match.app_name == "habits" %}aria-current="page"{% endif %}>{% translate "Habits" %}</a>
+                <a href="{% url 'reviews:today' %}" {% if request.resolver_match.app_name == "reviews" %}aria-current="page"{% endif %}>{% translate "Reviews" %}</a>
+                <a href="{% url 'projects_overview:list' %}" {% if request.resolver_match.app_name == "projects_overview" %}aria-current="page"{% endif %}>{% translate "Projects" %}</a>
                 {% else %}
-                <a href="{% url 'accounts:login' %}">Login</a>
+                <a href="{% url 'accounts:login' %}">{% translate "Login" %}</a>
                 {% endif %}
             </nav>
 
@@ -43,7 +43,7 @@
                 </a>
                 <form action="{% url 'accounts:logout' %}" method="post">
                     {% csrf_token %}
-                    <button type="submit" class="link-button">Logout</button>
+                    <button type="submit" class="link-button">{% translate "Logout" %}</button>
                 </form>
             </div>
             {% endif %}

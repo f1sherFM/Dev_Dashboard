@@ -1,9 +1,11 @@
 from django.db.models import Q
 
+from django.utils.translation import gettext_lazy as _
+
 from .models import Goal
 
 
-GOAL_FILTERS = (("active", "Active"), ("paused", "Paused"), ("completed", "Completed"), ("archived", "Archived"))
+GOAL_FILTERS = (("active", _("Active")), ("paused", _("Paused")), ("completed", _("Completed")), ("archived", _("Archived")))
 
 
 def get_goals_for_list(*, query="", state=""):

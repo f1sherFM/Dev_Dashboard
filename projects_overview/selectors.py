@@ -1,9 +1,11 @@
 from django.db.models import Q
 
+from django.utils.translation import gettext_lazy as _
+
 from .models import ProjectSnapshot
 
 
-PROJECT_FILTERS = (("tracked", "Tracked"), ("untracked", "Not tracked"))
+PROJECT_FILTERS = (("tracked", _("Tracked")), ("untracked", _("Not tracked")))
 
 
 def get_projects_for_list(*, query="", state=""):

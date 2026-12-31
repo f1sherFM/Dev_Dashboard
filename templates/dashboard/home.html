@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Today | Dev Dashboard{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Today | Dev Dashboard" %}{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
 <section class="page-header today-heading" aria-labelledby="today-title">
-    <div><p class="eyebrow">Daily workspace</p><h1 id="today-title">Today, {{ today|date:"M j" }}</h1><p class="lead">{{ today|date:"l, Y" }} · Keep the next step visible.</p></div>
-    <a class="button button--ghost" href="{% url 'dashboard:weekly' %}">Weekly summary <span aria-hidden="true">→</span></a>
+    <div><p class="eyebrow">{% translate "Daily workspace" %}</p><h1 id="today-title">{% blocktranslate with day=today|date:_("M j") %}Today, {{ day }}{% endblocktranslate %}</h1><p class="lead">{% blocktranslate with day=today|date:"l, Y" %}{{ day }} · Keep the next step visible.{% endblocktranslate %}</p></div>
+    <a class="button button--ghost" href="{% url 'dashboard:weekly' %}">{% translate "Weekly summary" %} <span aria-hidden="true">→</span></a>
 </section>
 {% include "dashboard/partials/_daily_progress.html" %}
 <div class="workspace-grid">
@@ -21,11 +22,11 @@
 {% include "dashboard/partials/_ecosystem_services.html" %}
 {% else %}
 <section class="public-intro">
-    <div><p class="eyebrow">NANDE • Personal workspace</p><h1>Make today count.</h1><p class="lead">One workspace for your goals, daily habits, reflections and projects.</p><a class="button" href="{% url 'accounts:login' %}">Sign in to your workspace <span aria-hidden="true">→</span></a></div>
-    <div class="public-guide"><h2>One loop, every day</h2><ol>
-        <li><span>01</span><div><strong>Set direction</strong><p>Keep meaningful goals in view.</p></div></li>
-        <li><span>02</span><div><strong>Do the work</strong><p>Track small habits and active projects.</p></div></li>
-        <li><span>03</span><div><strong>Reflect and reset</strong><p>Capture lessons and your next step.</p></div></li>
+    <div><p class="eyebrow">{% translate "NANDE • Personal workspace" %}</p><h1>{% translate "Make today count." %}</h1><p class="lead">{% translate "One workspace for your goals, daily habits, reflections and projects." %}</p><a class="button" href="{% url 'accounts:login' %}">{% translate "Sign in to your workspace" %} <span aria-hidden="true">→</span></a></div>
+    <div class="public-guide"><h2>{% translate "One loop, every day" %}</h2><ol>
+        <li><span>01</span><div><strong>{% translate "Set direction" %}</strong><p>{% translate "Keep meaningful goals in view." %}</p></div></li>
+        <li><span>02</span><div><strong>{% translate "Do the work" %}</strong><p>{% translate "Track small habits and active projects." %}</p></div></li>
+        <li><span>03</span><div><strong>{% translate "Reflect and reset" %}</strong><p>{% translate "Capture lessons and your next step." %}</p></div></li>
     </ol></div>
 </section>
 {% include "dashboard/partials/_ecosystem_services.html" %}

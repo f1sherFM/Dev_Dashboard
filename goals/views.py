@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from core.list_filters import list_page, read_list_filters
 
@@ -34,7 +35,7 @@ def goal_create_view(request):
         goal = create_goal(**form.cleaned_data)
         return redirect("goals:detail", slug=goal.slug)
 
-    return render(request, "goals/goal_form.html", {"form": form, "page_title": "Create Goal"})
+    return render(request, "goals/goal_form.html", {"form": form, "page_title": _("Create Goal")})
 
 
 @login_required
@@ -48,5 +49,5 @@ def goal_update_view(request, slug):
     return render(
         request,
         "goals/goal_form.html",
-        {"form": form, "goal": goal, "page_title": "Edit Goal"},
+        {"form": form, "goal": goal, "page_title": _("Edit Goal")},
     )

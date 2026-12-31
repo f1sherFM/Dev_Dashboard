@@ -28,7 +28,7 @@ def local_site(extra_fixture=""):
             **os.environ, "DJANGO_ENV": "test", "DEBUG": "True", "ALLOWED_HOSTS": "127.0.0.1",
             "DATABASE_URL": f"sqlite:///{tmp}/test.sqlite3", "NANDE_OWNER_USERNAME": "tester",
             "FIXTURE_PASSWORD": password, "SESSION_COOKIE_SECURE": "False", "CSRF_COOKIE_SECURE": "False",
-            "SECURE_SSL_REDIRECT": "False",
+            "SECURE_SSL_REDIRECT": "False", "PYTHONUNBUFFERED": "1",
             **{name: "" for name in (
                 "DEV_DASHBOARD_HEALTH_URL", "KNOWLEDGE_SYSTEM_HEALTH_URL", "KNOWLEDGE_BASE_HEALTH_URL",
                 "TASK_MANAGER_HEALTH_URL", "TASK_MANAGER_READINESS_URL", "DEV_DASHBOARD_SUMMARY_URL",
@@ -49,7 +49,8 @@ def local_site(extra_fixture=""):
         host = f"http://127.0.0.1:{port}"
         with subprocess.Popen(manage + ["runserver", f"127.0.0.1:{port}", "--noreload"], env=env) as server:
             try:
-                for _ in range(100):
+                deadline = time.monotonic() + 90
+                while time.monotonic() < deadline:
                     if server.poll() is not None:
                         raise RuntimeError("The disposable test server stopped.")
                     try:
@@ -96,7 +97,7 @@ def run(htmx, executable=None):
                     for pct in ("33%", "67%"):
                         page.locator("form.dashboard-inline-action").first.get_by_role("button").click()
                         expect(page.locator("#daily-progress")).to_contain_text(pct)
-                    expect(page.locator("#focus-queue")).to_contain_text("1 habit(s) still need an entry")
+                    expect(page.locator("#focus-queue")).to_contain_text("1 habit still needs an entry")
                 else:
                     page.locator("form.dashboard-inline-action").first.get_by_role("button").click()
                     expect(page.locator("#daily-progress")).to_contain_text("100%")

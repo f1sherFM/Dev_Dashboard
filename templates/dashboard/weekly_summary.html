@@ -1,30 +1,31 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Weekly Summary | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Weekly Summary | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="page-header">
-    <div><p class="eyebrow">Weekly Summary · {{ week_label|title }}</p><h1>{{ week_start|date:"M j" }} – {{ week_end|date:"M j, Y" }}</h1><p class="lead">{{ week_start }} to {{ week_end }}</p></div>
-    <nav class="week-controls" aria-label="Select week">
-        {% if previous_week_url %}<a class="button button--ghost" href="{{ previous_week_url }}">← Previous week</a>{% endif %}
-        {% if not is_current_week %}<a class="button button--secondary" href="{{ current_week_url }}">Back to current week</a>{% endif %}
-        {% if next_week_url %}<a class="button button--ghost" href="{{ next_week_url }}">Next week →</a>{% endif %}
+    <div><p class="eyebrow">{% translate "Weekly Summary ·" %} {% translate week_label as localized_week %}{{ localized_week|capfirst }}</p><h1>{{ week_start|date:_("M j") }} – {{ week_end|date:_("M j, Y") }}</h1><p class="lead">{% blocktranslate with start=week_start end=week_end %}{{ start }} to {{ end }}{% endblocktranslate %}</p></div>
+    <nav class="week-controls" aria-label="{% translate 'Select week' %}">
+        {% if previous_week_url %}<a class="button button--ghost" href="{{ previous_week_url }}">{% translate "← Previous week" %}</a>{% endif %}
+        {% if not is_current_week %}<a class="button button--secondary" href="{{ current_week_url }}">{% translate "Back to current week" %}</a>{% endif %}
+        {% if next_week_url %}<a class="button button--ghost" href="{{ next_week_url }}">{% translate "Next week →" %}</a>{% endif %}
     </nav>
 </section>
-<section class="day-overview weekly-overview" aria-label="Selected week totals">
-    <div class="day-overview__metric"><span class="metric-label">Habit completions</span><strong class="metric-value">{{ total_weekly_habit_completions }}</strong><span class="metric-caption">Positive entries</span></div>
-    <div class="day-overview__metric"><span class="metric-label">Reviews</span><strong class="metric-value">{{ review_count }}<small> / 7</small></strong><span class="metric-caption">Days reviewed</span></div>
-    <div class="day-overview__metric"><span class="metric-label">Goals completed</span><strong class="metric-value">{{ goals_completed_this_week|length }}</strong><span class="metric-caption">During this week</span></div>
-    <div class="day-overview__metric"><span class="metric-label">Active projects</span><strong class="metric-value">{{ active_projects|length }}</strong><span class="metric-caption">Current snapshot</span></div>
+<section class="day-overview weekly-overview" aria-label="{% translate 'Selected week totals' %}">
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Habit completions" %}</span><strong class="metric-value">{{ total_weekly_habit_completions }}</strong><span class="metric-caption">{% translate "Positive entries" %}</span></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Reviews" %}</span><strong class="metric-value">{{ review_count }}<small> / 7</small></strong><span class="metric-caption">{% translate "Days reviewed" %}</span></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Goals completed" %}</span><strong class="metric-value">{{ goals_completed_this_week|length }}</strong><span class="metric-caption">{% translate "During this week" %}</span></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Active projects" %}</span><strong class="metric-value">{{ active_projects|length }}</strong><span class="metric-caption">{% translate "Current snapshot" %}</span></div>
 </section>
 <section class="card dashboard-card week-activity" aria-labelledby="week-activity-title">
-    <header class="dashboard-card__header"><div><h2 id="week-activity-title">Daily rhythm</h2><p class="section-caption">Activity in selected week · Positive habit entries / all logged entries</p></div></header>
+    <header class="dashboard-card__header"><div><h2 id="week-activity-title">{% translate "Daily rhythm" %}</h2><p class="section-caption">{% translate "Activity in selected week · Positive habit entries / all logged entries" %}</p></div></header>
     <ol class="week-days">
         {% for day in week_days %}
         <li class="week-day{% if day.is_today %} week-day--current{% endif %}" {% if day.is_today %}aria-current="date"{% endif %}>
-            <span class="week-day__label">{{ day.date|date:"D" }} <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"M j" }}</time></span>
-            {% if day.entries %}<strong>{{ day.positive }} <small>/ {{ day.entries }}</small></strong><span>Habit entries</span>{% else %}<strong>—</strong><span>No habit entries</span>{% endif %}
-            <span class="status-chip {% if day.reviewed %}status-chip--success{% endif %}">{% if day.reviewed %}Review saved{% else %}No review{% endif %}</span>
+            <span class="week-day__label">{{ day.date|date:"D" }} <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:_("M j") }}</time></span>
+            {% if day.entries %}<strong>{{ day.positive }} <small>/ {{ day.entries }}</small></strong><span>{% translate "Habit entries" %}</span>{% else %}<strong>—</strong><span>{% translate "No habit entries" %}</span>{% endif %}
+            <span class="status-chip {% if day.reviewed %}status-chip--success{% endif %}">{% if day.reviewed %}{% translate "Review saved" %}{% else %}{% translate "No review" %}{% endif %}</span>
         </li>
         {% endfor %}
     </ol>
@@ -32,105 +33,103 @@
 <section class="dashboard-grid dashboard-grid--weekly">
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Week at a glance</h2>
+            <h2>{% translate "Week at a glance" %}</h2>
             {% if not is_current_week %}
-            <a href="{{ current_week_url }}">Current week</a>
+            <a href="{{ current_week_url }}">{% translate "Current week" %}</a>
             {% endif %}
         </div>
         <ul class="compact-list">
             <li class="compact-list__item">
-                <div><strong>Reviews completed</strong></div>
+                <div><strong>{% translate "Reviews completed" %}</strong></div>
                 <div class="dashboard-state"><span>{{ review_count }}</span></div>
             </li>
             <li class="compact-list__item">
-                <div><strong>Goals completed</strong></div>
+                <div><strong>{% translate "Goals completed" %}</strong></div>
                 <div class="dashboard-state"><span>{{ goals_completed_this_week|length }}</span></div>
             </li>
             <li class="compact-list__item">
-                <div><strong>Current goals due this week</strong></div>
+                <div><strong>{% translate "Current goals due this week" %}</strong></div>
                 <div class="dashboard-state"><span>{{ goals_near_deadline|length }}</span></div>
             </li>
             <li class="compact-list__item">
-                <div><strong>Current projects stale at week start</strong></div>
+                <div><strong>{% translate "Current projects stale at week start" %}</strong></div>
                 <div class="dashboard-state"><span>{{ stale_projects|length }}</span></div>
             </li>
         </ul>
-        <p class="goal-meta">Use this page to see whether the week needs more execution, cleanup, or a clearer next step.</p>
+        <p class="goal-meta">{% translate "Use this page to see whether the week needs more execution, cleanup, or a clearer next step." %}</p>
     </section>
 
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Habits</h2>
-            <a href="{% url 'habits:list' %}">All habits</a>
+            <h2>{% translate "Habits" %}</h2>
+            <a href="{% url 'habits:list' %}">{% translate "All habits" %}</a>
         </div>
-        <p class="goal-meta">Current active habits and habits with entries in this week. Completions and last-done dates are for the selected week only.</p>
+        <p class="goal-meta">{% translate "Current active habits and habits with entries in this week. Completions and last-done dates are for the selected week only." %}</p>
         {% if habits %}
         <ul class="compact-list">
             {% for habit in habits %}
             <li class="compact-list__item">
                 <div>
-                    <strong>{{ habit.name }}</strong>{% if not habit.is_active %} (inactive){% endif %}
+                    <strong>{{ habit.name }}</strong>{% if not habit.is_active %} {% translate "(inactive)" %}{% endif %}
                     <div class="goal-meta">
-                        Weekly completions: {{ habit.weekly_completion_count }}
-                        {% if habit.last_completed_date %}| Last done this week: {{ habit.last_completed_date }}{% endif %}
+                        {% blocktranslate with count=habit.weekly_completion_count %}Weekly completions: {{ count }}{% endblocktranslate %}
+                        {% if habit.last_completed_date %}| {% blocktranslate with day=habit.last_completed_date %}Last done this week: {{ day }}{% endblocktranslate %}{% endif %}
                     </div>
                 </div>
             </li>
             {% endfor %}
         </ul>
         {% else %}
-        <p>No habits to summarize.</p>
+        <p>{% translate "No habits to summarize." %}</p>
         {% endif %}
         {% if habits_with_no_completions %}
-        <p class="goal-meta"><strong>No completions this week:</strong> {% for habit in habits_with_no_completions %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="goal-meta"><strong>{% translate "No completions this week:" %}</strong> {% for habit in habits_with_no_completions %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         {% else %}
-        {% if habits %}<p class="goal-meta">Every listed habit was completed at least once this week.</p>{% endif %}
+        {% if habits %}<p class="goal-meta">{% translate "Every listed habit was completed at least once this week." %}</p>{% endif %}
         {% endif %}
         {% if habits_completed_multiple_times %}
-        <p class="goal-meta"><strong>Repeated habits:</strong> {% for habit in habits_completed_multiple_times %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="goal-meta"><strong>{% translate "Repeated habits:" %}</strong> {% for habit in habits_completed_multiple_times %}{{ habit.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         {% endif %}
         <div class="actions">
-            <a href="{% url 'habits:list' %}">Review habit details</a>
+            <a href="{% url 'habits:list' %}">{% translate "Review habit details" %}</a>
         </div>
     </section>
 
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Reviews</h2>
-            <a href="{% url 'reviews:history' %}">History</a>
+            <h2>{% translate "Reviews" %}</h2>
+            <a href="{% url 'reviews:history' %}">{% translate "History" %}</a>
         </div>
         {% if review_count %}
-        <p><strong>Completed:</strong> {{ review_count }}</p>
+        <p><strong>{% translate "Completed:" %}</strong> {{ review_count }}</p>
         <p class="goal-meta">
-            Dates:
+            {% translate "Dates:" %}
             {% for review_date in review_dates %}{{ review_date }}{% if not forloop.last %}, {% endif %}{% endfor %}
         </p>
         <p class="goal-meta">
-            Average overall: {{ review_averages.overall_score_avg|floatformat:1 }} |
-            Average energy: {{ review_averages.energy_level_avg|floatformat:1 }} |
-            Average focus: {{ review_averages.focus_score_avg|floatformat:1 }}
+            {% blocktranslate with overall=review_averages.overall_score_avg|floatformat:1 energy=review_averages.energy_level_avg|floatformat:1 focus=review_averages.focus_score_avg|floatformat:1 %}Average overall: {{ overall }} | Average energy: {{ energy }} | Average focus: {{ focus }}{% endblocktranslate %}
         </p>
         <div class="actions">
-            <a href="{% url 'reviews:history' %}">Open review history</a>
-            <a href="{% url 'reviews:today' %}">Open today's review</a>
+            <a href="{% url 'reviews:history' %}">{% translate "Open review history" %}</a>
+            <a href="{% url 'reviews:today' %}">{% translate "Open today's review" %}</a>
         </div>
         {% else %}
-        <p><strong>No reviews were completed this week.</strong></p>
-        <p class="goal-meta">If the week felt busy or unclear, opening today's review is the simplest way to restart the reflection loop.</p>
+        <p><strong>{% translate "No reviews were completed this week." %}</strong></p>
+        <p class="goal-meta">{% translate "If the week felt busy or unclear, opening today's review is the simplest way to restart the reflection loop." %}</p>
         <div class="actions">
-            <a href="{% url 'reviews:today' %}">Write today's review</a>
+            <a href="{% url 'reviews:today' %}">{% translate "Write today's review" %}</a>
         </div>
         {% endif %}
     </section>
 
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Goals</h2>
-            <a href="{% url 'goals:list' %}">All goals</a>
+            <h2>{% translate "Goals" %}</h2>
+            <a href="{% url 'goals:list' %}">{% translate "All goals" %}</a>
         </div>
-        <p><strong>Currently active goals:</strong> {{ active_goals|length }}</p>
+        <p><strong>{% translate "Currently active goals:" %}</strong> {{ active_goals|length }}</p>
         {% if goals_completed_this_week %}
-        <p class="goal-meta"><strong>Completed this week:</strong></p>
+        <p class="goal-meta"><strong>{% translate "Completed this week:" %}</strong></p>
         <ul class="compact-list">
             {% for goal in goals_completed_this_week %}
             <li class="compact-list__item compact-list__item--stacked">
@@ -140,28 +139,28 @@
             {% endfor %}
         </ul>
         {% else %}
-        <p class="goal-meta">No goals were completed this week.</p>
+        <p class="goal-meta">{% translate "No goals were completed this week." %}</p>
         {% endif %}
         {% if goals_near_deadline %}
-        <p class="goal-meta"><strong>Current goals due during selected week:</strong></p>
+        <p class="goal-meta"><strong>{% translate "Current goals due during selected week:" %}</strong></p>
         <ul class="compact-list">
             {% for goal in goals_near_deadline %}
             <li class="compact-list__item compact-list__item--stacked">
                 <a href="{% url 'goals:detail' goal.slug %}"><strong>{{ goal.title }}</strong></a>
-                <div class="goal-meta">Deadline: {{ goal.deadline }}</div>
+                <div class="goal-meta">{% translate "Deadline:" %} {{ goal.deadline }}</div>
             </li>
             {% endfor %}
         </ul>
         {% endif %}
         <div class="actions">
-            <a href="{% url 'goals:list' %}">Review all goals</a>
+            <a href="{% url 'goals:list' %}">{% translate "Review all goals" %}</a>
         </div>
     </section>
 
     <section class="card dashboard-card">
         <div class="actions dashboard-card__header">
-            <h2>Current projects</h2>
-            <a href="{% url 'projects_overview:list' %}">All projects</a>
+            <h2>{% translate "Current projects" %}</h2>
+            <a href="{% url 'projects_overview:list' %}">{% translate "All projects" %}</a>
         </div>
         {% if active_projects %}
         <ul class="compact-list">
@@ -169,64 +168,64 @@
             <li class="compact-list__item compact-list__item--stacked">
                 <a href="{% url 'projects_overview:detail' project.slug %}"><strong>{{ project.name }}</strong></a>
                 {% if project.current_focus %}
-                <div><strong>Focus:</strong> {{ project.current_focus|truncatechars:120 }}</div>
+                <div><strong>{% translate "Focus:" %}</strong> {{ project.current_focus|truncatechars:120 }}</div>
                 {% endif %}
                 {% if project.next_step %}
-                <div class="goal-meta"><strong>Next:</strong> {{ project.next_step|truncatechars:120 }}</div>
+                <div class="goal-meta"><strong>{% translate "Next:" %}</strong> {{ project.next_step|truncatechars:120 }}</div>
                 {% endif %}
                 {% if project.last_updated %}
-                <div class="goal-meta">Last updated: {{ project.last_updated }}</div>
+                <div class="goal-meta">{% translate "Last updated:" %} {{ project.last_updated }}</div>
                 {% endif %}
             </li>
             {% endfor %}
         </ul>
         {% else %}
-        <p>No active projects to summarize.</p>
+        <p>{% translate "No active projects to summarize." %}</p>
         {% endif %}
         {% if stale_projects %}
-        <p class="goal-meta"><strong>Potentially stale relative to selected week:</strong> {% for project in stale_projects %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="goal-meta"><strong>{% translate "Potentially stale relative to selected week:" %}</strong> {% for project in stale_projects %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         {% else %}
-        <p class="goal-meta">No current active project has a recorded update more than 14 days before this week.</p>
+        <p class="goal-meta">{% translate "No current active project has a recorded update more than 14 days before this week." %}</p>
         {% endif %}
         <div class="actions">
-            <a href="{% url 'projects_overview:list' %}">Open projects overview</a>
+            <a href="{% url 'projects_overview:list' %}">{% translate "Open projects overview" %}</a>
         </div>
     </section>
 
     <section class="card dashboard-card dashboard-card--full">
         <div class="actions dashboard-card__header">
-            <h2>Weekly reflection</h2>
+            <h2>{% translate "Weekly reflection" %}</h2>
             {% if weekly_reflection %}
-            <a href="{{ weekly_reflection_url }}">Edit weekly reflection</a>
+            <a href="{{ weekly_reflection_url }}">{% translate "Edit weekly reflection" %}</a>
             {% else %}
-            <a href="{{ weekly_reflection_url }}">Write weekly reflection</a>
+            <a href="{{ weekly_reflection_url }}">{% translate "Write weekly reflection" %}</a>
             {% endif %}
         </div>
         {% if weekly_reflection %}
         <div class="reflection-grid">
             <div class="reflection-block">
-                <h3>Wins</h3>
-                <p>{{ weekly_reflection.wins|linebreaksbr|default:"No wins captured yet." }}</p>
+                <h3>{% translate "Wins" %}</h3>
+                <p>{{ weekly_reflection.wins|linebreaksbr|default:_("No wins captured yet.") }}</p>
             </div>
             <div class="reflection-block">
-                <h3>Problems</h3>
-                <p>{{ weekly_reflection.problems|linebreaksbr|default:"No problems captured yet." }}</p>
+                <h3>{% translate "Problems" %}</h3>
+                <p>{{ weekly_reflection.problems|linebreaksbr|default:_("No problems captured yet.") }}</p>
             </div>
             <div class="reflection-block">
-                <h3>Lessons</h3>
-                <p>{{ weekly_reflection.lessons|linebreaksbr|default:"No lessons captured yet." }}</p>
+                <h3>{% translate "Lessons" %}</h3>
+                <p>{{ weekly_reflection.lessons|linebreaksbr|default:_("No lessons captured yet.") }}</p>
             </div>
             <div class="reflection-block">
-                <h3>Next week focus</h3>
-                <p>{{ weekly_reflection.next_week_focus|linebreaksbr|default:"No next-week focus captured yet." }}</p>
+                <h3>{% translate "Next week focus" %}</h3>
+                <p>{{ weekly_reflection.next_week_focus|linebreaksbr|default:_("No next-week focus captured yet.") }}</p>
             </div>
         </div>
-        <p class="goal-meta">Reflection stays structured on purpose: wins, problems, lessons, and next week focus.</p>
+        <p class="goal-meta">{% translate "Reflection stays structured on purpose: wins, problems, lessons, and next week focus." %}</p>
         {% else %}
-        <p><strong>No weekly reflection has been written for this week yet.</strong></p>
-        <p class="goal-meta">Use a short structured reflection to close the week: what worked, what got in the way, what you learned, and what should matter next week.</p>
+        <p><strong>{% translate "No weekly reflection has been written for this week yet." %}</strong></p>
+        <p class="goal-meta">{% translate "Use a short structured reflection to close the week: what worked, what got in the way, what you learned, and what should matter next week." %}</p>
         <div class="actions">
-            <a class="button" href="{{ weekly_reflection_url }}">Write weekly reflection</a>
+            <a class="button" href="{{ weekly_reflection_url }}">{% translate "Write weekly reflection" %}</a>
         </div>
         {% endif %}
     </section>

@@ -38,6 +38,8 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - run: python scripts/check_locales.py --audit-marked
+      - run: python scripts/check_dashboard_templates.py
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py migrate --noinput
@@ -77,3 +79,4 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-save htmx.org@2.0.4
       - run: python scripts/browser_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"
       - run: python scripts/workbench_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"
+      - run: python scripts/i18n_smoke.py "$RUNNER_TEMP/browser/node_modules/htmx.org/dist/htmx.min.js"

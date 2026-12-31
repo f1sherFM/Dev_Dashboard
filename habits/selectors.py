@@ -3,10 +3,12 @@ from datetime import timedelta
 
 from django.db.models import Count, Max, Prefetch, Q
 
+from django.utils.translation import gettext_lazy as _
+
 from .models import Habit, HabitEntry
 
 
-HABIT_FILTERS = (("active", "Active"), ("inactive", "Inactive"))
+HABIT_FILTERS = (("active", _("Active")), ("inactive", _("Inactive")))
 
 
 def get_habits_for_list(*, query="", state=""):

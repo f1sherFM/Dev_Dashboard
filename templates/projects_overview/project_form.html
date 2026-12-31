@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ page_title }} | Dev Dashboard{% endblock %}
+{% block title %}{{ page_title }} {% translate "| Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card form-card">
-    <p class="eyebrow">Project</p>
+    <p class="eyebrow">{% translate "Project" %}</p>
     <h1>{{ page_title }}</h1>
-    <p class="goal-meta">Capture status, current focus, and the next concrete step.</p>
+    <p class="goal-meta">{% translate "Capture status, current focus, and the next concrete step." %}</p>
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
@@ -17,8 +18,8 @@
         </div>
         {% endfor %}
         <div class="actions">
-            <button class="button" type="submit">Save project</button>
-            <a class="button button--ghost" href="{% url 'projects_overview:list' %}">Cancel</a>
+            <button class="button" type="submit">{% translate "Save project" %}</button>
+            <a class="button button--ghost" href="{% url 'projects_overview:list' %}">{% translate "Cancel" %}</a>
         </div>
     </form>
 </section>

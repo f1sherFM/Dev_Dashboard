@@ -1,23 +1,24 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Profile | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Profile | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card detail-card">
     <div class="detail-header">
         <div>
-            <p class="eyebrow">Profile</p>
+            <p class="eyebrow">{% translate "Profile" %}</p>
             <h1>{{ profile.user.username }}</h1>
         </div>
-        <a class="button button--ghost" href="{% url 'dashboard:home' %}">Back home</a>
+        <a class="button button--ghost" href="{% url 'dashboard:home' %}">{% translate "Back home" %}</a>
     </div>
     <div class="meta-grid">
-        <div><span>Email</span><strong>{{ profile.user.email|default:"Not set" }}</strong></div>
-        <div><span>Joined</span><strong>{{ profile.created_at|date:"Y-m-d H:i" }}</strong></div>
+        <div><span>{% translate "Email" %}</span><strong>{{ profile.user.email|default:_("Not set") }}</strong></div>
+        <div><span>{% translate "Joined" %}</span><strong>{{ profile.created_at|date:"Y-m-d H:i" }}</strong></div>
     </div>
-    <p><strong>Bio</strong><br>{{ profile.bio|default:"No bio yet." }}</p>
+    <p><strong>{% translate "Bio" %}</strong><br>{{ profile.bio|default:_("No bio yet.") }}</p>
     {% if profile.avatar %}
-    <p><strong>Avatar URL:</strong> <a href="{{ profile.avatar }}">{{ profile.avatar }}</a></p>
+    <p><strong>{% translate "Avatar URL:" %}</strong> <a href="{{ profile.avatar }}">{{ profile.avatar }}</a></p>
     {% endif %}
 </section>
 {% endblock %}

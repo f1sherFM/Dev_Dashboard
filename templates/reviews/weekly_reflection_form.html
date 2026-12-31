@@ -1,45 +1,46 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Weekly Reflection | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Weekly Reflection | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card form-card">
-    <p class="eyebrow">Weekly Reflection</p>
+    <p class="eyebrow">{% translate "Weekly Reflection" %}</p>
     <h1>
         {% if reflection %}
-        Edit weekly reflection
+        {% translate "Edit weekly reflection" %}
         {% else %}
-        Write weekly reflection
+        {% translate "Write weekly reflection" %}
         {% endif %}
     </h1>
-    <p class="lead">Keep the review structured: what worked, what got in the way, what you learned, and what should matter next week.</p>
-    <p class="goal-meta">Week reference: {{ reference_date }}</p>
+    <p class="lead">{% translate "Keep the review structured: what worked, what got in the way, what you learned, and what should matter next week." %}</p>
+    <p class="goal-meta">{% blocktranslate with day=reference_date %}Week reference: {{ day }}{% endblocktranslate %}</p>
 
     <form method="post" class="stack">
         {% csrf_token %}
         <div class="form-row">
-            <label for="{{ form.wins.id_for_label }}">Wins</label>
+            <label for="{{ form.wins.id_for_label }}">{% translate "Wins" %}</label>
             {{ form.wins }}
             {{ form.wins.errors }}
         </div>
         <div class="form-row">
-            <label for="{{ form.problems.id_for_label }}">Problems</label>
+            <label for="{{ form.problems.id_for_label }}">{% translate "Problems" %}</label>
             {{ form.problems }}
             {{ form.problems.errors }}
         </div>
         <div class="form-row">
-            <label for="{{ form.lessons.id_for_label }}">Lessons</label>
+            <label for="{{ form.lessons.id_for_label }}">{% translate "Lessons" %}</label>
             {{ form.lessons }}
             {{ form.lessons.errors }}
         </div>
         <div class="form-row">
-            <label for="{{ form.next_week_focus.id_for_label }}">Next week focus</label>
+            <label for="{{ form.next_week_focus.id_for_label }}">{% translate "Next week focus" %}</label>
             {{ form.next_week_focus }}
             {{ form.next_week_focus.errors }}
         </div>
         <div class="actions">
-            <button class="button" type="submit">Save weekly reflection</button>
-            <a class="button button--ghost" href="{% url 'dashboard:weekly' %}?date={{ reference_date|date:'Y-m-d' }}">Back to weekly summary</a>
+            <button class="button" type="submit">{% translate "Save weekly reflection" %}</button>
+            <a class="button button--ghost" href="{% url 'dashboard:weekly' %}?date={{ reference_date|date:'Y-m-d' }}">{% translate "Back to weekly summary" %}</a>
         </div>
     </form>
 </section>

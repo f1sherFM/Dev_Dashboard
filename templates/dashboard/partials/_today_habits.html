@@ -1,32 +1,33 @@
+{% load i18n dashboard_i18n %}
 <section class="card dashboard-card habits-workbench" id="dashboard-today-habits" aria-labelledby="habits-heading">
     <header class="actions dashboard-card__header">
-        <div><h2 id="habits-heading">Today's habits</h2><p class="section-caption">Log your target in one step, or edit the actual amount.</p></div>
-        <a class="inline-link" href="{% url 'habits:list' %}">Manage habits <span aria-hidden="true">→</span></a>
+        <div><h2 id="habits-heading">{% translate "Today's habits" %}</h2><p class="section-caption">{% translate "Log your target in one step, or edit the actual amount." %}</p></div>
+        <a class="inline-link" href="{% url 'habits:list' %}">{% translate "Manage habits" %} <span aria-hidden="true">→</span></a>
     </header>
     {% if today_habits %}
     <ul class="habit-list">
         {% for habit in today_habits %}
         <li class="habit-row">
-            <div class="habit-row__name"><a class="habit-name" href="{% url 'habits:detail' habit.slug %}">{{ habit.name }}</a><span class="muted">{{ habit.get_frequency_display }} · {{ habit.target_count }} {{ habit.unit }} target</span><span class="muted">{{ habit.progress.current_streak }} day streak{% if habit.progress.last_completed_date %} · Last done {{ habit.progress.last_completed_date|date:"M j" }}{% endif %}</span></div>
+            <div class="habit-row__name"><a class="habit-name" href="{% url 'habits:detail' habit.slug %}">{{ habit.name }}</a><span class="muted">{% blocktranslate with frequency=habit.get_frequency_display target=habit.target_count unit=habit.unit|display_unit %}{{ frequency }} · {{ target }} {{ unit }} target{% endblocktranslate %}</span><span class="muted">{% blocktranslate count count=habit.progress.current_streak %}Streak: {{ count }} day{% plural %}Streak: {{ count }} days{% endblocktranslate %}{% if habit.progress.last_completed_date %} · {% blocktranslate with day=habit.progress.last_completed_date|date:_("M j") %}Last done {{ day }}{% endblocktranslate %}{% endif %}</span></div>
             <div class="habit-row__result">
                 {% if habit.pk == error_habit_id and entry_errors %}<div class="form-alert" role="alert">{{ entry_errors }}</div>{% endif %}
                 {% if habit.today_entries %}
                 {% with entry=habit.today_entries.0 %}
-                <div class="habit-value">{{ entry.value }} <span>/ {{ habit.target_count }} {{ habit.unit }}</span></div>
-                {% if entry.value >= habit.target_count and entry.value > 0 %}<span class="status-chip status-chip--success">Target reached · logged</span>
-                {% elif entry.value > 0 %}<span class="status-chip status-chip--warning">Partial · logged</span>
-                {% else %}<span class="status-chip">Logged · no positive progress</span>{% endif %}
-                <a id="habit-action-{{ habit.pk }}" class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="Edit entry for {{ habit.name }}">Edit entry</a>
+                <div class="habit-value">{{ entry.value }} <span>/ {{ habit.target_count }} {{ habit.unit|display_unit }}</span></div>
+                {% if entry.value >= habit.target_count and entry.value > 0 %}<span class="status-chip status-chip--success">{% translate "Target reached · logged" %}</span>
+                {% elif entry.value > 0 %}<span class="status-chip status-chip--warning">{% translate "Partial · logged" %}</span>
+                {% else %}<span class="status-chip">{% translate "Logged · no positive progress" %}</span>{% endif %}
+                <a id="habit-action-{{ habit.pk }}" class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="{% blocktranslate with name=habit.name %}Edit entry for {{ name }}{% endblocktranslate %}">{% translate "Edit entry" %}</a>
                 {% endwith %}
                 {% else %}
-                <span class="status-chip">Not logged</span>
+                <span class="status-chip">{% translate "Not logged" %}</span>
                 <div class="habit-row__actions">
                     <form method="post" action="{% url 'habits:log-entry' habit.slug %}" class="dashboard-inline-action" hx-post="{% url 'habits:log-entry' habit.slug %}" hx-target="#dashboard-today-habits" hx-swap="outerHTML" hx-disabled-elt="find button">
                         {% csrf_token %}
                         <input type="hidden" name="date" value="{{ today|date:'Y-m-d' }}"><input type="hidden" name="value" value="{{ habit.target_count }}"><input type="hidden" name="note" value=""><input type="hidden" name="source" value="dashboard">
-                        <button id="habit-action-{{ habit.pk }}" type="submit" class="button button--small" aria-label="Log target for {{ habit.name }}">Log target</button>
+                        <button id="habit-action-{{ habit.pk }}" type="submit" class="button button--small" aria-label="{% blocktranslate with name=habit.name %}Log target for {{ name }}{% endblocktranslate %}">{% translate "Log target" %}</button>
                     </form>
-                    <a class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="Enter amount for {{ habit.name }}">Enter amount</a>
+                    <a class="button button--ghost button--small" href="{% url 'habits:detail' habit.slug %}#habit-log-block" aria-label="{% blocktranslate with name=habit.name %}Enter amount for {{ name }}{% endblocktranslate %}">{% translate "Enter amount" %}</a>
                 </div>
                 {% endif %}
             </div>
@@ -34,6 +35,6 @@
         {% endfor %}
     </ul>
     {% else %}
-    <div class="empty-state empty-state--compact"><strong>No active habits yet.</strong><p>Start with one small habit to build your daily routine.</p><a class="button" href="{% url 'habits:create' %}">Create habit</a></div>
+    <div class="empty-state empty-state--compact"><strong>{% translate "No active habits yet." %}</strong><p>{% translate "Start with one small habit to build your daily routine." %}</p><a class="button" href="{% url 'habits:create' %}">{% translate "Create habit" %}</a></div>
     {% endif %}
 </section>

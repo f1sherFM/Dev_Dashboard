@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.utils import timezone
 
 from core.list_filters import list_page, read_list_filters
@@ -68,7 +69,7 @@ def habit_create_view(request):
         habit = create_habit(**form.cleaned_data)
         return redirect("habits:detail", slug=habit.slug)
 
-    return render(request, "habits/habit_form.html", {"form": form, "page_title": "Create Habit"})
+    return render(request, "habits/habit_form.html", {"form": form, "page_title": _("Create Habit")})
 
 
 @login_required
@@ -82,7 +83,7 @@ def habit_update_view(request, slug):
     return render(
         request,
         "habits/habit_form.html",
-        {"form": form, "habit": habit, "page_title": "Edit Habit"},
+        {"form": form, "habit": habit, "page_title": _("Edit Habit")},
     )
 
 

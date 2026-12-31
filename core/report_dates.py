@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 
 FIRST_WEEK = date.min  # Monday
@@ -13,14 +14,14 @@ def iso_date(raw):
     try:
         value = date.fromisoformat(raw)
     except ValueError:
-        raise Http404("Expected a date in YYYY-MM-DD format.") from None
+        raise Http404(_("Expected a date in YYYY-MM-DD format.")) from None
     if value.isoformat() != raw:
-        raise Http404("Expected a date in YYYY-MM-DD format.")
+        raise Http404(_("Expected a date in YYYY-MM-DD format."))
     return value
 
 
 def report_date(raw):
     value = iso_date(raw) if raw is not None else timezone.localdate()
     if value > LAST_WEEK + timedelta(days=6):
-        raise Http404("No complete reporting week contains this date.")
+        raise Http404(_("No complete reporting week contains this date."))
     return value

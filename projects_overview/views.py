@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from core.list_filters import list_page, read_list_filters
 
@@ -37,7 +38,7 @@ def project_create_view(request):
     return render(
         request,
         "projects_overview/project_form.html",
-        {"form": form, "page_title": "Create Project"},
+        {"form": form, "page_title": _("Create Project")},
     )
 
 
@@ -52,5 +53,5 @@ def project_update_view(request, slug):
     return render(
         request,
         "projects_overview/project_form.html",
-        {"form": form, "project": project, "page_title": "Edit Project"},
+        {"form": form, "project": project, "page_title": _("Edit Project")},
     )

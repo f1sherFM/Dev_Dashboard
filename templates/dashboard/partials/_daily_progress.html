@@ -1,15 +1,16 @@
-<section id="daily-progress" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="day-overview" aria-label="Daily progress" aria-live="polite">
+{% load i18n %}
+<section id="daily-progress" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="day-overview" aria-label="{% translate 'Daily progress' %}" aria-live="polite">
     <div class="day-overview__metric day-overview__progress">
-        <span class="metric-label">Habit progress</span>
+        <span class="metric-label">{% translate "Habit progress" %}</span>
         {% if today_habits_count %}
         <strong class="metric-value">{{ daily_completion_percent }}%</strong>
-        <progress value="{{ completed_habits_count }}" max="{{ today_habits_count }}" aria-label="Habits with positive entries">{{ daily_completion_percent }}%</progress>
-        <span class="metric-caption">{{ completed_habits_count }} of {{ today_habits_count }} habits with positive entries</span>
+        <progress value="{{ completed_habits_count }}" max="{{ today_habits_count }}" aria-label="{% translate 'Habits with positive entries' %}">{{ daily_completion_percent }}%</progress>
+        <span class="metric-caption">{% blocktranslate with completed=completed_habits_count total=today_habits_count %}{{ completed }} of {{ total }} habits with positive entries{% endblocktranslate %}</span>
         {% else %}
-        <strong class="metric-value">—</strong><span class="metric-caption">No active habits</span>
+        <strong class="metric-value">—</strong><span class="metric-caption">{% translate "No active habits" %}</span>
         {% endif %}
     </div>
-    <div class="day-overview__metric"><span class="metric-label">Target reached</span><strong class="metric-value">{{ target_habits_count }}<small> / {{ today_habits_count }}</small></strong><span class="metric-caption">Daily targets met</span></div>
-    <div class="day-overview__metric"><span class="metric-label">Reflection</span><strong class="metric-value metric-value--text">{% if todays_review %}Saved{% else %}Open{% endif %}</strong><a href="{% url 'reviews:today' %}">{% if todays_review %}Edit review{% else %}Write review{% endif %} <span aria-hidden="true">→</span></a></div>
-    <div class="day-overview__metric"><span class="metric-label">Projects</span><strong class="metric-value">{{ active_project_count }}</strong><a href="{% url 'projects_overview:list' %}">Open projects <span aria-hidden="true">→</span></a></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Target reached" %}</span><strong class="metric-value">{{ target_habits_count }}<small> / {{ today_habits_count }}</small></strong><span class="metric-caption">{% translate "Daily targets met" %}</span></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Reflection" %}</span><strong class="metric-value metric-value--text">{% if todays_review %}{% translate "Saved" %}{% else %}{% translate "Open" %}{% endif %}</strong><a href="{% url 'reviews:today' %}">{% if todays_review %}{% translate "Edit review" %}{% else %}{% translate "Write review" %}{% endif %} <span aria-hidden="true">→</span></a></div>
+    <div class="day-overview__metric"><span class="metric-label">{% translate "Projects" %}</span><strong class="metric-value">{{ active_project_count }}</strong><a href="{% url 'projects_overview:list' %}">{% translate "Open projects" %} <span aria-hidden="true">→</span></a></div>
 </section>

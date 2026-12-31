@@ -14,6 +14,7 @@ from django.db.models import Avg, Count, F, Max, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext as _, gettext_noop, ngettext
 
 from core.report_dates import FIRST_WEEK, LAST_WEEK
 from goals.models import Goal
@@ -397,11 +398,11 @@ def get_weekly_summary(reference_date=None):
                       if (week_start - date.min).days >= 14 else active_projects.none())
 
     if week_start < current_week_start:
-        week_label = "past week"
+        week_label = gettext_noop("past week")
     elif week_start > current_week_start:
-        week_label = "future week"
+        week_label = gettext_noop("future week")
     else:
-        week_label = "current week"
+        week_label = gettext_noop("current week")
 
     return {
         "reference_date": reference_date,
@@ -452,9 +453,9 @@ def get_daily_widgets(*, today):
     if habits_needing_log:
         attention_items.append(
             {
-                "title": "Log today's habits",
-                "description": f"{len(habits_needing_log)} habit(s) still need an entry.",
-                "action_label": "Go to habits",
+                "title": _("Log today's habits"),
+                "description": ngettext("%(count)d habit still needs an entry.", "%(count)d habits still need an entry.", len(habits_needing_log)) % {"count": len(habits_needing_log)},
+                "action_label": _("Go to habits"),
                 "action_url": f"{reverse('dashboard:home')}#dashboard-today-habits",
             }
         )
@@ -462,9 +463,9 @@ def get_daily_widgets(*, today):
     if todays_review is None:
         attention_items.append(
             {
-                "title": "Finish today's review",
-                "description": "Capture wins, problems, lessons, and tomorrow's plan before the day ends.",
-                "action_label": "Open review",
+                "title": _("Finish today's review"),
+                "description": _("Capture wins, problems, lessons, and tomorrow's plan before the day ends."),
+                "action_label": _("Open review"),
                 "action_url": reverse("reviews:today"),
             }
         )
@@ -472,9 +473,9 @@ def get_daily_widgets(*, today):
     if urgent_goal:
         attention_items.append(
             {
-                "title": "Check goal deadlines",
-                "description": f"{urgent_goal.title} is the nearest active goal with a deadline.",
-                "action_label": "View goal",
+                "title": _("Check goal deadlines"),
+                "description": _("%(title)s is the nearest active goal with a deadline.") % {"title": urgent_goal.title},
+                "action_label": _("View goal"),
                 "action_url": reverse("goals:detail", args=[urgent_goal.slug]),
             }
         )
@@ -482,9 +483,9 @@ def get_daily_widgets(*, today):
     if missing_step:
         attention_items.append(
             {
-                "title": "Set the next step",
-                "description": f"{missing_step.name} is active but missing a clear next step.",
-                "action_label": "View project",
+                "title": _("Set the next step"),
+                "description": _("%(name)s is active but missing a clear next step.") % {"name": missing_step.name},
+                "action_label": _("View project"),
                 "action_url": reverse("projects_overview:detail", args=[missing_step.slug]),
             }
         )

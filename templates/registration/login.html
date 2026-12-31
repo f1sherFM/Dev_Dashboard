@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Login | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Login | Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card form-card auth-card">
-    <p class="eyebrow">Welcome back</p>
-    <h1>Login</h1>
-    <p class="goal-meta">Open your daily operating system.</p>
+    <p class="eyebrow">{% translate "Welcome back" %}</p>
+    <h1>{% translate "Login" %}</h1>
+    <p class="goal-meta">{% translate "Open your daily operating system." %}</p>
     <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -18,7 +19,7 @@
         </div>
         {% endfor %}
         <div class="actions">
-            <button class="button" type="submit">Login</button>
+            <button class="button" type="submit">{% translate "Login" %}</button>
         </div>
     </form>
 </section>

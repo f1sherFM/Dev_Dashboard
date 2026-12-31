@@ -1,27 +1,28 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Review {{ review.date }} | Dev Dashboard{% endblock %}
+{% block title %}{% translate "Review" %} {{ review.date }} {% translate "| Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card detail-card">
     <div class="detail-header">
         <div>
-            <p class="eyebrow">Daily review</p>
-            <h1>Review for {{ review.date }}</h1>
+            <p class="eyebrow">{% translate "Daily review" %}</p>
+            <h1>{% blocktranslate with day=review.date %}Review for {{ day }}{% endblocktranslate %}</h1>
         </div>
-        <a class="button button--ghost" href="{% url 'reviews:history' %}">Back to history</a>
+        <a class="button button--ghost" href="{% url 'reviews:history' %}">{% translate "Back to history" %}</a>
     </div>
     <div class="chip-row">
         <span class="status-chip">{{ review.get_mood_display }}</span>
-        <span class="status-chip">Energy {{ review.energy_level }}/10</span>
-        <span class="status-chip">Focus {{ review.focus_score }}/10</span>
-        <span class="status-chip status-chip--success">Overall {{ review.overall_score }}/10</span>
+        <span class="status-chip">{% blocktranslate with score=review.energy_level %}Energy {{ score }}/10{% endblocktranslate %}</span>
+        <span class="status-chip">{% blocktranslate with score=review.focus_score %}Focus {{ score }}/10{% endblocktranslate %}</span>
+        <span class="status-chip status-chip--success">{% blocktranslate with score=review.overall_score %}Overall {{ score }}/10{% endblocktranslate %}</span>
     </div>
     <div class="reflection-grid">
-        <div class="reflection-block"><h3>Wins</h3><p>{{ review.wins|default:"No notes." }}</p></div>
-        <div class="reflection-block"><h3>Problems</h3><p>{{ review.problems|default:"No notes." }}</p></div>
-        <div class="reflection-block"><h3>Lessons</h3><p>{{ review.lessons|default:"No notes." }}</p></div>
-        <div class="reflection-block"><h3>Tomorrow plan</h3><p>{{ review.tomorrow_plan|default:"No plan yet." }}</p></div>
+        <div class="reflection-block"><h3>{% translate "Wins" %}</h3><p>{{ review.wins|default:_("No notes.") }}</p></div>
+        <div class="reflection-block"><h3>{% translate "Problems" %}</h3><p>{{ review.problems|default:_("No notes.") }}</p></div>
+        <div class="reflection-block"><h3>{% translate "Lessons" %}</h3><p>{{ review.lessons|default:_("No notes.") }}</p></div>
+        <div class="reflection-block"><h3>{% translate "Tomorrow plan" %}</h3><p>{{ review.tomorrow_plan|default:_("No plan yet.") }}</p></div>
     </div>
 </section>
 {% endblock %}

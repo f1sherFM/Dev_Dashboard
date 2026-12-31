@@ -1,6 +1,7 @@
+{% load i18n %}
 <section id="focus-queue" {% if out_of_band %}hx-swap-oob="outerHTML"{% endif %} class="card dashboard-card focus-strip" aria-labelledby="queue-title" aria-live="polite">
     <header class="actions dashboard-card__header">
-        <div><h2 id="queue-title">Focus queue</h2><p class="section-caption">Your next actions, not another task list.</p></div><span class="status-chip">{{ attention_items|length }} open</span>
+        <div><h2 id="queue-title">{% translate "Focus queue" %}</h2><p class="section-caption">{% translate "Your next actions, not another task list." %}</p></div><span class="status-chip">{% blocktranslate with count=attention_items|length %}{{ count }} open{% endblocktranslate %}</span>
     </header>
     {% if attention_items %}
     <ol class="attention-list">
@@ -9,6 +10,6 @@
         {% endfor %}
     </ol>
     {% else %}
-    <div class="empty-state empty-state--compact"><strong>No outstanding dashboard actions.</strong><p>Review your goals or start a new habit whenever you are ready.</p></div>
+    <div class="empty-state empty-state--compact"><strong>{% translate "No outstanding dashboard actions." %}</strong><p>{% translate "Review your goals or start a new habit whenever you are ready." %}</p></div>
     {% endif %}
 </section>

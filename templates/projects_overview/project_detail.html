@@ -1,35 +1,36 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ project.name }} | Dev Dashboard{% endblock %}
+{% block title %}{{ project.name }} {% translate "| Dev Dashboard" %}{% endblock %}
 
 {% block content %}
 <section class="card detail-card">
     <div class="detail-header">
         <div>
-            <p class="eyebrow">Project</p>
+            <p class="eyebrow">{% translate "Project" %}</p>
             <h1>{{ project.name }}</h1>
         </div>
-        <a class="button" href="{% url 'projects_overview:edit' project.slug %}">Edit project</a>
+        <a class="button" href="{% url 'projects_overview:edit' project.slug %}">{% translate "Edit project" %}</a>
     </div>
     <div class="chip-row">
         <span class="status-chip">{{ project.get_status_display }}</span>
-        <span class="status-chip {% if project.is_active %}status-chip--success{% endif %}">{{ project.is_active|yesno:"Active,Inactive" }}</span>
-        {% if project.last_updated %}<span class="status-chip">Updated {{ project.last_updated }}</span>{% endif %}
+        <span class="status-chip {% if project.is_active %}status-chip--success{% endif %}">{{ project.is_active|yesno:_("Active,Inactive") }}</span>
+        {% if project.last_updated %}<span class="status-chip">{% blocktranslate with day=project.last_updated %}Updated {{ day }}{% endblocktranslate %}</span>{% endif %}
     </div>
 
-    <p>{{ project.description|default:"No description yet." }}</p>
-    <p><strong>Current focus</strong><br>{{ project.current_focus|default:"No focus set." }}</p>
-    <p><strong>Next step</strong><br>{{ project.next_step|default:"No next step set." }}</p>
+    <p>{{ project.description|default:_("No description yet.") }}</p>
+    <p><strong>{% translate "Current focus" %}</strong><br>{{ project.current_focus|default:_("No focus set.") }}</p>
+    <p><strong>{% translate "Next step" %}</strong><br>{{ project.next_step|default:_("No next step set.") }}</p>
 
     {% if project.repo_url %}
-    <p><strong>Repository:</strong> <a href="{{ project.repo_url }}">{{ project.repo_url }}</a></p>
+    <p><strong>{% translate "Repository:" %}</strong> <a href="{{ project.repo_url }}">{{ project.repo_url }}</a></p>
     {% endif %}
     {% if project.demo_url %}
-    <p><strong>Demo:</strong> <a href="{{ project.demo_url }}">{{ project.demo_url }}</a></p>
+    <p><strong>{% translate "Demo:" %}</strong> <a href="{{ project.demo_url }}">{{ project.demo_url }}</a></p>
     {% endif %}
 
     <div class="actions">
-        <a class="button button--ghost" href="{% url 'projects_overview:list' %}">Back to projects</a>
+        <a class="button button--ghost" href="{% url 'projects_overview:list' %}">{% translate "Back to projects" %}</a>
     </div>
 </section>
 {% endblock %}
