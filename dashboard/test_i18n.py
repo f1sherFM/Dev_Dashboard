@@ -26,6 +26,12 @@ from reviews.models import DailyReview
     ECOSYSTEM_SUMMARY_URLS={},
 )
 class DashboardLocaleTests(TestCase):
+    def setUp(self):
+        # LocaleMiddleware activates the request language in the current thread,
+        # including when the synchronous test client runs in the test's thread.
+        # Isolate tests and restore the caller's locale even on assertion failure.
+        self.enterContext(override("en"))
+
     @classmethod
     def setUpTestData(cls):
         cls.owner = User.objects.create_user(username="owner", password="fixture")
@@ -63,6 +69,16 @@ class DashboardLocaleTests(TestCase):
         self.assertContains(self.client.get("/"), "Make today count.")
         self.assertContains(self.client.get("/"), 'lang="en"')
         self.assertNotContains(self.client.get("/"), "Проведите день с пользой.")
+
+    def test_independent_requests_negotiate_language_without_worker_state_bleed(self):
+        russian = Client()
+        english = Client()
+        self.assertContains(russian.get("/?lang=ru"), 'lang="ru"')
+        self.assertContains(english.get("/"), 'lang="en"')
+        self.assertContains(russian.get("/"), "Проведите день с пользой.")
+        self.assertContains(english.get("/", HTTP_ACCEPT_LANGUAGE="en"), "Make today count.")
+        self.assertContains(Client().get("/", HTTP_ACCEPT_LANGUAGE="ru"), 'lang="ru"')
+        self.assertContains(Client().get("/"), 'lang="en"')
 
     def test_language_switch_is_csrf_protected_and_local_only(self):
         client = Client(enforce_csrf_checks=True)

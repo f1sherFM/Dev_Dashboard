@@ -3,7 +3,6 @@ from datetime import datetime
 from email.message import Message
 import json
 from urllib.parse import urlsplit
-from django.urls import reverse
 from urllib.error import HTTPError, URLError
 from io import BytesIO
 from unittest.mock import patch
@@ -11,6 +10,7 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 
 from dashboard.selectors import get_dashboard_context, get_ecosystem_service_panel, get_week_range, get_weekly_summary
 from goals.models import Goal
@@ -166,6 +166,7 @@ class DashboardSelectorTests(TestCase):
         self.assertEqual(context["top_active_goals"].count(), 1)
         self.assertEqual(context["active_projects"].count(), 1)
 
+    @override("en")
     def test_dashboard_context_includes_attention_items_for_open_daily_work(self):
         today = date(2026, 4, 9)
         Goal.objects.create(
