@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from browser_smoke import local_site
-from workbench_smoke import route_local, assert_shell
+from workbench_smoke import route_local, assert_shell, assert_touch_targets
 
 
 FIXTURE = (
@@ -48,12 +48,18 @@ def assert_lang(page, language):
     for link in page.locator(".ecosystem-switcher__app").all():
         assert parse_qs(urlsplit(link.get_attribute("href")).query)["lang"] == [language]
     assert_shell(page)
-    assert page.evaluate("""() => [...document.querySelectorAll('.ecosystem-switcher__language button')]
-        .every(el => el.getBoundingClientRect().width >= 43.9 && el.getBoundingClientRect().height >= 43.9)""")
+    buttons = page.locator(".ecosystem-switcher__language button")
+    expect(buttons).to_have_count(2)
+    for button in buttons.all():
+        expect(button).to_be_visible()
+    assert_touch_targets(page, ".ecosystem-switcher__language button", width=True)
 
 
 def select_lang(page, language):
-    page.locator(f'.ecosystem-switcher__language button[value="{language}"]').click()
+    # The native POST redirects even when choosing the already-active locale.
+    # Wait for the new document, not a matching attribute on the old page.
+    with page.expect_navigation(wait_until="load"):
+        page.locator(f'.ecosystem-switcher__language button[value="{language}"]').click()
     assert_lang(page, language)
 
 

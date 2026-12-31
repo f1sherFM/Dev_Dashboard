@@ -43,12 +43,29 @@ def route_local(context, host, htmx):
 
 
 def assert_shell(page):
+    # DOM assertions can succeed before render-blocking CSS has arrived after a
+    # native form redirect. Measure only a fully loaded, styled document.
+    page.wait_for_load_state("load")
+    styles = page.evaluate("""() => [...document.querySelectorAll('link[rel=stylesheet]')]
+        .map(el => ({url: new URL(el.href).pathname, loaded: !!el.sheet}))""")
+    assert all(any(style["url"].endswith(path) and style["loaded"] for style in styles)
+               for path in ("/css/base.css", "/css/nande.css")), (page.url, styles)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), page.url
     expect(page.locator(".ecosystem-switcher__app")).to_have_count(4)
     expect(page.locator(".ecosystem-switcher__app[aria-current=page]")).to_have_count(1)
     assert page.locator("main#main-content").count() == 1
-    assert page.evaluate("""() => [...document.querySelectorAll('.ecosystem-switcher__app,.button')]
-        .filter(el => el.getClientRects().length).every(el=>el.getBoundingClientRect().height >= 43.9)"""), page.url
+    assert_touch_targets(page, ".ecosystem-switcher__app,.button")
+
+
+def assert_touch_targets(page, selector, *, width=False):
+    sizes = page.locator(selector).evaluate_all("""elements => elements
+        .filter(el => el.getClientRects().length).map(el => {
+            const rect = el.getBoundingClientRect();
+            return {text: el.textContent.trim(), width: rect.width, height: rect.height,
+                    cssMinHeight: getComputedStyle(el).minHeight};
+        })""")
+    offenders = [size for size in sizes if size["height"] < 43.9 or (width and size["width"] < 43.9)]
+    assert not offenders, (page.url, selector, offenders)
 
 
 def login(page, host, password):
